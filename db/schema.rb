@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_140300) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_140400) do
   create_table "answer_options", force: :cascade do |t|
     t.integer "question_id", null: false
     t.text "text", null: false
@@ -86,6 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140300) do
     t.datetime "ends_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "closed_at"
     t.index ["correct_option_id"], name: "index_rounds_on_correct_option_id"
     t.index ["question_id"], name: "index_rounds_on_question_id"
     t.index ["room_id", "position"], name: "index_rounds_on_room_id_and_position", unique: true

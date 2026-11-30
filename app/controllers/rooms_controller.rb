@@ -1,5 +1,5 @@
 class RoomsController < ApplicationController
-  before_action :find_room, only: %i[show advance stop]
+  before_action :find_room, only: %i[show players advance stop]
 
   def create
     quiz = Current.user.quizzes.find(params[:quiz_id])
@@ -20,10 +20,15 @@ class RoomsController < ApplicationController
     @round_open = @round&.accepting_answers_at?(@now)
 
     if @room.lobby?
-      @players = @room.players.order(:id).to_a
+      load_players
     elsif @room.finished? || (@round && !@round_open)
       load_results
     end
+  end
+
+  def players
+    load_players
+    render partial: "lobby_players"
   end
 
   def advance
@@ -53,6 +58,10 @@ class RoomsController < ApplicationController
 
   def find_room
     @room = Room.where(quiz: Current.user.quizzes).includes(:quiz).find(params[:id])
+  end
+
+  def load_players
+    @players = @room.players.order(:id).to_a
   end
 
   def load_results

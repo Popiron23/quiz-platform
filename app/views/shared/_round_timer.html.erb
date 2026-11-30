@@ -2,8 +2,9 @@
 <% remaining = ((round.ends_at - now) * 1000).ceil.clamp(0, duration * 1000) %>
 <% seconds = (remaining / 1000.0).ceil %>
 
-<div class="game-round-clock" data-controller="game-state" data-game-state-url-value="<%= refresh_path %>"
-  data-game-state-remaining-value="<%= remaining %>" data-game-state-status-url-value="<%= local_assigns[:status_path] %>">
+<div class="game-round-clock" data-controller="game-state"
+  data-game-state-remaining-value="<%= remaining %>" data-game-state-round-id-value="<%= round.id %>"
+  data-game-state-status-url-value="<%= local_assigns[:status_path] %>">
   <div class="game-round-clock-label">
     <span>Осталось</span>
     <span class="kit-timer" data-game-state-target="clock"><%= format("%02d:%02d", seconds / 60, seconds % 60) %></span>

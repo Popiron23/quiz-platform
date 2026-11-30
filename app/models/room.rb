@@ -12,6 +12,7 @@ class Room < ApplicationRecord
   scope :open, -> { where(status: %i[lobby playing]) }
 
   before_validation :generate_code, on: :create
+  after_update_commit :broadcast_game_update, if: -> { saved_change_to_status? && finished? }
 
   validates :code, format: { with: /\A[0-9]{6}\z/ }
   validates :code, uniqueness: { conditions: -> { open } }, unless: :finished?
@@ -33,7 +34,7 @@ class Room < ApplicationRecord
     with_lock do
       previous_round = current_round
       raise InvalidTransition, I18n.t("rooms.errors.finished") if finished?
-      raise InvalidTransition, I18n.t("rooms.errors.round_in_progress") if previous_round && at < previous_round.ends_at
+      raise InvalidTransition, I18n.t("rooms.errors.round_in_progress") if previous_round && at < previous_round.closes_at
 
       question = next_question
       raise InvalidTransition, I18n.t("rooms.errors.no_more_questions") unless question
@@ -49,7 +50,7 @@ class Room < ApplicationRecord
   def finish!(at: Time.current)
     with_lock do
       round = current_round
-      raise InvalidTransition, I18n.t("rooms.errors.cannot_finish") unless playing? && round && at >= round.ends_at
+      raise InvalidTransition, I18n.t("rooms.errors.cannot_finish") unless playing? && round && at >= round.closes_at
       raise InvalidTransition, I18n.t("rooms.errors.questions_remaining") if next_question
 
       update!(status: :finished)
@@ -58,6 +59,11 @@ class Room < ApplicationRecord
 
   def stop!
     with_lock { update!(status: :finished) unless finished? }
+  end
+
+  def broadcast_game_update
+    Turbo::StreamsChannel.broadcast_action_to self, :game, action: :reload_frame,
+      targets: "turbo-frame[data-game-room='#{id}']", render: false
   end
 
   def leaderboard
