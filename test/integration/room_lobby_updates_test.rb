@@ -12,7 +12,7 @@ class RoomLobbyUpdatesTest < ActionDispatch::IntegrationTest
     sign_in(users(:host))
     get room_path(room)
     assert_response :success
-    assert_dom "turbo-cable-stream-source", count: 1 do |sources|
+    assert_dom "#host_game aside turbo-cable-stream-source", count: 1 do |sources|
       stream = Turbo::StreamsChannel.verified_stream_name(sources.first["signed-stream-name"])
       assert_equal stream_name_from([room, :lobby_players]), stream
     end

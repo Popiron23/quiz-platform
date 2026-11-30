@@ -6,8 +6,7 @@ else
   "Неверный ответ"
 end %>
 
-<div data-controller="game-state" data-game-state-url-value="<%= play_room_path(room_id: @room.id) %>"
-  data-game-state-poll-delay-value="<%= @poll_delay_ms %>">
+<div data-controller="game-state" data-game-state-poll-delay-value="<%= @poll_delay_ms %>">
   <p class="kit-meta kit-muted">Вопрос <%= @round.position %> из <%= @room.quiz.questions.size %></p>
   <h1 id="player-room-title"><%= heading %></h1>
   <p class="kit-score"><%= "+" if @answer&.points.to_i.positive? %><%= @answer&.points || 0 %> <span>очков</span></p>

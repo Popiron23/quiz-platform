@@ -1,0 +1,84 @@
+require "test_helper"
+require "action_cable/test_helper"
+require "turbo/broadcastable/test_helper"
+
+class RoomGameUpdatesTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
+  setup do
+    @room = quizzes(:geography).rooms.create!
+    host = users(:host)
+    post session_path, params: { email_address: host.email_address, password: "TestHost2026" }
+    assert_redirected_to quizzes_path
+  end
+
+  test "game screens subscribe to the same room and reload their own frames" do
+    get room_path(@room)
+    assert_dom "turbo-frame#host_game[data-game-room='#{@room.id}']"
+    assert_game_subscription(self)
+
+    player = open_session
+    player.post join_room_path, params: { entry: { code: @room.code, name: "Лера" } }
+    player.assert_redirected_to play_room_path(room_id: @room.id)
+    player.follow_redirect!
+    player.assert_dom "turbo-frame#player_game[data-game-room='#{@room.id}']"
+    assert_game_subscription(player)
+  end
+
+  test "starting rounds and finishing signal a reload only for the current room" do
+    other_room = quizzes(:geography).rooms.create!
+    travel_to Time.utc(2026, 11, 30, 12)
+
+    assert_no_turbo_stream_broadcasts [other_room, :game] do
+      assert_game_reload { post advance_room_path(@room) }
+    end
+    first_round = @room.current_round
+
+    assert_turbo_stream_broadcasts [@room, :game], count: 0 do
+      post advance_room_path(@room), params: { round_id: first_round.id }
+      assert_redirected_to room_path(@room)
+    end
+
+    travel_to first_round.ends_at
+    assert_game_reload { post advance_room_path(@room), params: { round_id: first_round.id } }
+
+    final_round = @room.current_round
+    travel_to final_round.ends_at
+    assert_game_reload { post advance_room_path(@room), params: { round_id: final_round.id } }
+    assert @room.reload.finished?
+  end
+
+  test "stopping before the deadline broadcasts once and reloading shows the final ranking" do
+    travel_to Time.utc(2026, 11, 30, 12)
+    post advance_room_path(@room)
+    assert_redirected_to room_path(@room)
+    assert_operator @room.current_round.ends_at, :>, Time.current
+
+    assert_game_reload { post stop_room_path(@room) }
+    get room_path(@room), headers: { "Turbo-Frame" => "host_game" }
+    assert_dom "#host_game h2", "Итоговый рейтинг"
+    assert_not_dom "#host_game form[action='#{stop_room_path(@room)}']"
+
+    assert_turbo_stream_broadcasts [@room, :game], count: 0 do
+      post stop_room_path(@room)
+      assert_redirected_to room_path(@room)
+    end
+  end
+
+  private
+
+  def assert_game_subscription(browser)
+    browser.assert_dom "section > turbo-cable-stream-source", count: 1 do |sources|
+      stream = Turbo::StreamsChannel.verified_stream_name(sources.first["signed-stream-name"])
+      assert_equal stream_name_from([@room, :game]), stream
+    end
+  end
+
+  def assert_game_reload(&action)
+    streams = capture_turbo_stream_broadcasts([@room, :game], &action)
+    assert_redirected_to room_path(@room)
+    assert_equal 1, streams.size
+    assert_equal "reload_frame", streams.first["action"]
+    assert_equal "turbo-frame[data-game-room='#{@room.id}']", streams.first["targets"]
+  end
+end

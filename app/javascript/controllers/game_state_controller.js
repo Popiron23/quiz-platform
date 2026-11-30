@@ -1,18 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
+import { reloadFrame } from "controllers/live_frame_controller"
 
 export default class extends Controller {
   static targets = ["clock", "progress"]
-  static values = { url: String, remaining: Number, pollDelay: Number, statusUrl: String }
+  static values = { remaining: Number, pollDelay: Number, statusUrl: String }
 
   connect() {
+    this.frame = this.element.closest("turbo-frame")
+    this.stream = this.frame?.parentElement.querySelector(":scope > turbo-cable-stream-source")
+
     if (this.hasRemainingValue) {
       this.deadline = performance.now() + this.remainingValue
       this.clockInterval = setInterval(() => this.updateClock(), 200)
-      if (this.statusUrlValue) this.startPolling(() => this.checkRoomStatus())
       this.updateClock()
-    } else {
-      this.startPolling()
     }
+
+    this.pollInterval = setInterval(() => this.pollGame(), this.pollDelayValue || 1500)
   }
 
   disconnect() {
@@ -33,12 +36,15 @@ export default class extends Controller {
 
     clearInterval(this.clockInterval)
     this.refreshFrame()
-    this.startPolling()
   }
 
-  startPolling(refresh = () => this.refreshFrame()) {
-    clearInterval(this.pollInterval)
-    this.pollInterval = setInterval(refresh, this.pollDelayValue || 1500)
+  pollGame() {
+    if (this.hasRemainingValue && performance.now() >= this.deadline) {
+      this.refreshFrame()
+    } else if (!this.stream?.hasAttribute("connected")) {
+      if (this.statusUrlValue) this.checkRoomStatus()
+      else if (!this.hasRemainingValue) this.refreshFrame()
+    }
   }
 
   async checkRoomStatus() {
@@ -60,10 +66,6 @@ export default class extends Controller {
   }
 
   refreshFrame() {
-    const frame = this.element.closest("turbo-frame")
-    if (!frame || frame.hasAttribute("busy")) return
-
-    if (frame.src) frame.reload()
-    else frame.src = this.urlValue
+    if (this.frame && !this.frame.hasAttribute("busy")) reloadFrame(this.frame)
   }
 }

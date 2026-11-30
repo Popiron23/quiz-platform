@@ -17,6 +17,8 @@ class Round < ApplicationRecord
   validate :correct_option_matches_question
   validate :ends_after_start
 
+  after_create_commit -> { room.broadcast_game_update }
+
   def submit_answer!(player:, answer_option:, received_at: Time.current)
     room.with_lock { answers.create!(player:, answer_option:, received_at:) }
   end

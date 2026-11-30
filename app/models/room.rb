@@ -12,6 +12,7 @@ class Room < ApplicationRecord
   scope :open, -> { where(status: %i[lobby playing]) }
 
   before_validation :generate_code, on: :create
+  after_update_commit :broadcast_game_update, if: -> { saved_change_to_status? && finished? }
 
   validates :code, format: { with: /\A[0-9]{6}\z/ }
   validates :code, uniqueness: { conditions: -> { open } }, unless: :finished?
@@ -58,6 +59,11 @@ class Room < ApplicationRecord
 
   def stop!
     with_lock { update!(status: :finished) unless finished? }
+  end
+
+  def broadcast_game_update
+    Turbo::StreamsChannel.broadcast_action_to self, :game, action: :reload_frame,
+      targets: "turbo-frame[data-game-room='#{id}']", render: false
   end
 
   def leaderboard

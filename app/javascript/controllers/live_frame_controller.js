@@ -1,7 +1,7 @@
 import { Turbo } from "@hotwired/turbo-rails"
 import { Controller } from "@hotwired/stimulus"
 
-function reloadFrame(frame) {
+export function reloadFrame(frame) {
   if (frame.src) frame.reload()
   else frame.src = frame.dataset.liveFrameUrl
 }
