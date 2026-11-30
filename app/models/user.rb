@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_secure_password reset_token: false
   has_many :sessions, dependent: :destroy
+  has_many :quizzes, dependent: :destroy, inverse_of: :user
 
   normalizes :email_address, with: ->(email_address) { email_address.strip.downcase }
 

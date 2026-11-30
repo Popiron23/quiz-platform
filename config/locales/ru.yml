@@ -1,12 +1,56 @@
 ru:
   errors:
     format: "%{attribute} %{message}"
+    messages:
+      blank: "нужно заполнить."
+      required: "нужно указать."
+      invalid: "имеет недопустимый формат."
+      not_a_number: "должно быть числом."
+      not_an_integer: "должно быть целым числом."
+      greater_than: "должно быть больше %{count}."
+      taken: "уже используется."
+      inclusion: "имеет недопустимое значение."
+      used_in_game: "Эта запись уже используется в игре."
   activerecord:
     attributes:
       user:
         email_address: "Электронная почта"
         password: "Пароль"
         password_confirmation: "Подтверждение пароля"
+      quiz:
+        user: "Владелец"
+        title: "Название квиза"
+      question:
+        quiz: "Квиз"
+        text: "Текст вопроса"
+        position: "Порядковый номер"
+        time_limit_seconds: "Время ответа"
+      answer_option:
+        question: "Вопрос"
+        text: "Текст варианта"
+        position: "Порядковый номер"
+        correct: "Правильный вариант"
+      room:
+        quiz: "Квиз"
+        code: "Код комнаты"
+        status: "Статус комнаты"
+      player:
+        room: "Комната"
+        name: "Имя игрока"
+      round:
+        room: "Комната"
+        question: "Вопрос"
+        question_id: "Вопрос"
+        correct_option: "Правильный вариант"
+        position: "Порядковый номер раунда"
+        started_at: "Время начала"
+        ends_at: "Время окончания"
+      answer:
+        round: "Раунд"
+        player: "Игрок"
+        player_id: "Игрок"
+        answer_option: "Вариант ответа"
+        received_at: "Время получения ответа"
     errors:
       models:
         user:
@@ -23,3 +67,41 @@ ru:
             password_confirmation:
               blank: "обязательно."
               confirmation: "не совпадает с паролем."
+        answer_option:
+          attributes:
+            correct:
+              taken: "уже выбран для этого вопроса."
+        room:
+          attributes:
+            quiz:
+              not_ready: "ещё не готов к игре."
+        player:
+          attributes:
+            room:
+              joining_closed: "уже закрыта для новых игроков."
+        round:
+          attributes:
+            question:
+              wrong_quiz: "должен относиться к квизу комнаты."
+            correct_option:
+              invalid_choice: "должен быть правильным ответом на этот вопрос."
+            ends_at:
+              before_start: "должно быть позже времени начала."
+        answer:
+          attributes:
+            player:
+              wrong_room: "должен быть участником этой комнаты."
+            player_id:
+              taken: "уже ответил в этом раунде."
+            answer_option:
+              wrong_question: "должен относиться к вопросу раунда."
+            received_at:
+              outside_round: "должно попадать в интервал от начала раунда до дедлайна."
+  rooms:
+    errors:
+      finished: "Игра в этой комнате уже завершена."
+      round_in_progress: "Дождись окончания текущего раунда."
+      no_more_questions: "В квизе больше нет вопросов."
+      question_not_ready: "Вопрос ещё не готов к игре."
+      cannot_finish: "Завершить игру можно после окончания раунда."
+      questions_remaining: "В квизе ещё есть вопросы."

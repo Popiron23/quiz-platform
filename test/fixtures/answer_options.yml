@@ -1,0 +1,23 @@
+helsinki:
+  question: finland
+  text: Хельсинки
+  position: 1
+  correct: true
+
+stockholm:
+  question: finland
+  text: Стокгольм
+  position: 2
+  correct: false
+
+oslo:
+  question: norway
+  text: Осло
+  position: 1
+  correct: true
+
+copenhagen:
+  question: norway
+  text: Копенгаген
+  position: 2
+  correct: false
