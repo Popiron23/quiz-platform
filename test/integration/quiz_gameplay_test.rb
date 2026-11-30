@@ -109,7 +109,80 @@ class QuizGameplayTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a repeated answer leaves the first choice and score intact" do
+    room = quizzes(:geography).rooms.create!
+    player = join_game(room, "Лера")
+    round = start_first_round(room)
+
+    travel_to round.started_at + 10.seconds
+    assert_difference -> { round.answers.count }, 1 do
+      submit_answer(player, round, "Хельсинки")
+    end
+    player.assert_dom "#player_game h1", "Ответ принят"
+    first_answer = round.answers.sole
+
+    travel_to round.started_at + 11.seconds
+    assert_no_difference -> { round.answers.count } do
+      submit_answer(player, round, "Стокгольм")
+    end
+    player.assert_dom "[role='alert']", "Игрок уже ответил в этом раунде."
+    assert_equal answer_options(:helsinki), first_answer.reload.answer_option
+    assert_equal 750, first_answer.points
+  end
+
+  test "answers at and after the deadline are rejected" do
+    room = quizzes(:geography).rooms.create!
+    player = join_game(room, "Лера")
+    round = start_first_round(room)
+
+    [round.ends_at, round.ends_at + 1.second].each do |received_at|
+      travel_to received_at
+      assert_no_difference -> { round.answers.count } do
+        submit_answer(player, round, "Хельсинки")
+      end
+      player.assert_dom "[role='alert']", /до дедлайна/
+      player.assert_dom "#player_game h1", "Время вышло"
+      player.assert_dom "#player_game p", "0 очков"
+    end
+  end
+
+  test "another host cannot view, start or stop the owner's room" do
+    room = quizzes(:geography).rooms.create!
+    other_host = open_session
+    sign_in(other_host, users(:other_host))
+
+    other_host.get room_path(room)
+    other_host.assert_response :not_found
+
+    assert_no_difference -> { room.rounds.count } do
+      other_host.post advance_room_path(room)
+      other_host.assert_response :not_found
+    end
+
+    other_host.post stop_room_path(room)
+    other_host.assert_response :not_found
+    assert room.reload.lobby?
+
+    sign_in(self, users(:host))
+    post stop_room_path(room)
+    assert_redirected_to room_path(room)
+    assert room.reload.finished?
+  end
+
   private
+
+  def sign_in(browser, user)
+    browser.post session_path, params: { email_address: user.email_address, password: "TestHost2026" }
+    browser.assert_redirected_to quizzes_path
+  end
+
+  def start_first_round(room)
+    sign_in(self, users(:host))
+    travel_to Time.utc(2026, 11, 30, 12)
+    post advance_room_path(room)
+    assert_redirected_to room_path(room)
+    room.current_round
+  end
 
   def quiz_attributes
     {
