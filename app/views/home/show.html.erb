@@ -1,0 +1,14 @@
+<section class="panel" aria-labelledby="home-title">
+  <h1 id="home-title">Квизы в реальном времени</h1>
+
+  <% if authenticated? %>
+    <p class="account-status">Ты вошёл как <strong><%= Current.user.email_address %></strong>.</p>
+    <%= link_to "Мои квизы", quizzes_path, class: "button button-primary" %>
+  <% else %>
+    <p>Вход для ведущих квизов.</p>
+    <div class="actions">
+      <%= link_to "Создать аккаунт", new_registration_path, class: "button button-primary" %>
+      <%= link_to "Войти", new_session_path, class: "button button-secondary" %>
+    </div>
+  <% end %>
+</section>

@@ -1,0 +1,22 @@
+<% content_for :title, "Вход" %>
+
+<section class="panel" aria-labelledby="login-title">
+  <h1 id="login-title">Вход для ведущего</h1>
+
+  <%= form_with url: session_path, class: "auth-form" do |form| %>
+    <div class="field">
+      <%= form.label :email_address, "Электронная почта" %>
+      <%= form.email_field :email_address, value: @email_address, required: true, autocomplete: "username",
+        maxlength: 254 %>
+    </div>
+
+    <div class="field">
+      <%= form.label :password, "Пароль" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password" %>
+    </div>
+
+    <%= form.submit "Войти", class: "button button-primary" %>
+  <% end %>
+
+  <p class="form-footer">Впервые здесь? <%= link_to "Создать аккаунт", new_registration_path %></p>
+</section>

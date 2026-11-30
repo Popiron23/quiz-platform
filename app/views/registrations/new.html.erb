@@ -1,0 +1,36 @@
+<% content_for :title, "Регистрация" %>
+
+<section class="panel" aria-labelledby="registration-title">
+  <h1 id="registration-title">Регистрация ведущего</h1>
+
+  <% if @user.errors.any? %>
+    <ul class="message message-alert" role="alert">
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <%= form_with model: @user, url: registration_path, class: "auth-form" do |form| %>
+    <div class="field">
+      <%= form.label :email_address, "Электронная почта" %>
+      <%= form.email_field :email_address, required: true, autocomplete: "email", maxlength: 254 %>
+    </div>
+
+    <div class="field">
+      <%= form.label :password, "Пароль" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 8,
+        aria: { describedby: "password-hint" } %>
+      <p id="password-hint" class="field-hint">Минимум 8 символов.</p>
+    </div>
+
+    <div class="field">
+      <%= form.label :password_confirmation, "Повтори пароль" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+    </div>
+
+    <%= form.submit "Создать аккаунт", class: "button button-primary" %>
+  <% end %>
+
+  <p class="form-footer">Уже есть аккаунт? <%= link_to "Войти", new_session_path %></p>
+</section>

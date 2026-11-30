@@ -1,0 +1,25 @@
+ru:
+  errors:
+    format: "%{attribute} %{message}"
+  activerecord:
+    attributes:
+      user:
+        email_address: "Электронная почта"
+        password: "Пароль"
+        password_confirmation: "Подтверждение пароля"
+    errors:
+      models:
+        user:
+          attributes:
+            email_address:
+              blank: "обязательна."
+              invalid: "указана в неверном формате."
+              taken: "уже зарегистрирована."
+              too_long: "не должна быть длиннее %{count} символов."
+            password:
+              blank: "обязателен."
+              too_short: "должен содержать минимум %{count} символов."
+              password_too_long: "слишком длинный."
+            password_confirmation:
+              blank: "обязательно."
+              confirmation: "не совпадает с паролем."
