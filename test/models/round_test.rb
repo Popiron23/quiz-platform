@@ -16,6 +16,8 @@ class RoundTest < ActiveSupport::TestCase
     wrong = submit(@players[3], at: @started_at, option: answer_options(:stockholm))
 
     assert_equal [1000, 750, 502, 0], [immediate, halfway, near_deadline, wrong].map { |answer| answer.reload.points }
+    assert_equal near_deadline.received_at, @round.reload.closed_at
+    assert_equal @started_at + 20.seconds, @round.ends_at
   end
 
   test "a round rejects answers before its start and from the deadline onward" do

@@ -57,7 +57,7 @@ class QuizGameplayTest < ActionDispatch::IntegrationTest
     travel_to first_round.started_at + 10.seconds
     submit_answer(danya, first_round, "Хельсинки")
 
-    travel_to first_round.ends_at
+    assert_operator Time.current, :<, first_round.ends_at
     get room_path(room), headers: { "Turbo-Frame" => "host_game" }
     assert_response :success
     assert_dom "#host_game h2", "Таблица лидеров"
@@ -82,7 +82,7 @@ class QuizGameplayTest < ActionDispatch::IntegrationTest
     submit_answer(lera, second_round, "Стокгольм")
     submit_answer(danya, second_round, "Осло")
 
-    travel_to second_round.ends_at
+    assert_operator Time.current, :<, second_round.ends_at
     lera.get play_room_path(room_id: room.id), headers: player_frame
     lera.assert_dom "#player_game h1", "Неверный ответ"
     lera.assert_dom "#player_game p", "0 очков"
@@ -112,6 +112,7 @@ class QuizGameplayTest < ActionDispatch::IntegrationTest
   test "a repeated answer leaves the first choice and score intact" do
     room = quizzes(:geography).rooms.create!
     player = join_game(room, "Лера")
+    join_game(room, "Даня")
     round = start_first_round(room)
 
     travel_to round.started_at + 10.seconds

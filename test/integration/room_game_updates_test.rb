@@ -17,9 +17,7 @@ class RoomGameUpdatesTest < ActionDispatch::IntegrationTest
     assert_dom "turbo-frame#host_game[data-game-room='#{@room.id}']"
     assert_game_subscription(self)
 
-    player = open_session
-    player.post join_room_path, params: { entry: { code: @room.code, name: "Лера" } }
-    player.assert_redirected_to play_room_path(room_id: @room.id)
+    player = join_player("Лера")
     player.follow_redirect!
     player.assert_dom "turbo-frame#player_game[data-game-room='#{@room.id}']"
     assert_game_subscription(player)
@@ -65,7 +63,41 @@ class RoomGameUpdatesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "only the last answer broadcasts the early round closure" do
+    first_player = join_player("Лера")
+    last_player = join_player("Даня")
+    travel_to Time.utc(2026, 11, 30, 12)
+    post advance_room_path(@room)
+    round = @room.current_round
+    answer_path = play_room_answers_path(room_id: @room.id)
+    status_path = play_room_status_path(room_id: @room.id)
+
+    travel_to round.started_at + 5.seconds
+    assert_turbo_stream_broadcasts [@room, :game], count: 0 do
+      first_player.post answer_path, params: { answer: { round_id: round.id, answer_option_id: round.correct_option_id } }
+    end
+    assert_nil round.reload.closed_at
+    first_player.get status_path
+    assert_equal({ "finished" => false, "round_id" => round.id, "round_open" => true }, first_player.response.parsed_body)
+
+    travel_to round.started_at + 10.seconds
+    assert_turbo_stream_broadcasts [@room, :game], count: 1 do
+      last_player.post answer_path, params: { answer: { round_id: round.id, answer_option_id: answer_options(:stockholm).id } }
+    end
+    assert_equal Time.current, round.reload.closed_at
+    assert_operator Time.current, :<, round.ends_at
+    first_player.get status_path
+    assert_equal({ "finished" => false, "round_id" => round.id, "round_open" => false }, first_player.response.parsed_body)
+  end
+
   private
+
+  def join_player(name)
+    open_session do |player|
+      player.post join_room_path, params: { entry: { code: @room.code, name: } }
+      player.assert_redirected_to play_room_path(room_id: @room.id)
+    end
+  end
 
   def assert_game_subscription(browser)
     browser.assert_dom "section > turbo-cable-stream-source", count: 1 do |sources|

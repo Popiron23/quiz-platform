@@ -34,7 +34,7 @@ class Room < ApplicationRecord
     with_lock do
       previous_round = current_round
       raise InvalidTransition, I18n.t("rooms.errors.finished") if finished?
-      raise InvalidTransition, I18n.t("rooms.errors.round_in_progress") if previous_round && at < previous_round.ends_at
+      raise InvalidTransition, I18n.t("rooms.errors.round_in_progress") if previous_round && at < previous_round.closes_at
 
       question = next_question
       raise InvalidTransition, I18n.t("rooms.errors.no_more_questions") unless question
@@ -50,7 +50,7 @@ class Room < ApplicationRecord
   def finish!(at: Time.current)
     with_lock do
       round = current_round
-      raise InvalidTransition, I18n.t("rooms.errors.cannot_finish") unless playing? && round && at >= round.ends_at
+      raise InvalidTransition, I18n.t("rooms.errors.cannot_finish") unless playing? && round && at >= round.closes_at
       raise InvalidTransition, I18n.t("rooms.errors.questions_remaining") if next_question
 
       update!(status: :finished)

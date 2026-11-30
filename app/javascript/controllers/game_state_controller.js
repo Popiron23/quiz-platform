@@ -3,7 +3,7 @@ import { reloadFrame } from "controllers/live_frame_controller"
 
 export default class extends Controller {
   static targets = ["clock", "progress"]
-  static values = { remaining: Number, pollDelay: Number, statusUrl: String }
+  static values = { remaining: Number, pollDelay: Number, roundId: Number, statusUrl: String }
 
   connect() {
     this.frame = this.element.closest("turbo-frame")
@@ -43,7 +43,7 @@ export default class extends Controller {
       this.refreshFrame()
     } else if (!this.stream?.hasAttribute("connected")) {
       if (this.statusUrlValue) this.checkRoomStatus()
-      else if (!this.hasRemainingValue) this.refreshFrame()
+      else this.refreshFrame()
     }
   }
 
@@ -56,8 +56,8 @@ export default class extends Controller {
       const response = await fetch(this.statusUrlValue, { signal: request.signal })
       if (!response.ok || response.redirected) return
 
-      const { finished } = await response.json()
-      if (finished && !request.signal.aborted) this.refreshFrame()
+      const { round_id: roundId, round_open: roundOpen } = await response.json()
+      if ((!roundOpen || roundId !== this.roundIdValue) && !request.signal.aborted) this.refreshFrame()
     } catch {
       // A failed status request can be retried on the next poll.
     } finally {

@@ -3,7 +3,7 @@
 <%= render "shared/round_timer", round: @round, now: @now, status_path: play_room_status_path(room_id: @room.id) %>
 
 <% if @answer %>
-  <p>Результат появится, когда закончится время.</p>
+  <p>Результат появится, когда ответят все игроки или закончится время.</p>
 <% else %>
   <%= form_with scope: :answer, url: play_room_answers_path(room_id: @room.id), class: "kit-form game-answer-form",
     id: dom_id(@round, :answer_form), data: { turbo_frame: "_top", turbo_permanent: true } do |form| %>

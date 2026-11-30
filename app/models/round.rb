@@ -18,13 +18,23 @@ class Round < ApplicationRecord
   validate :ends_after_start
 
   after_create_commit -> { room.broadcast_game_update }
+  after_update_commit -> { room.broadcast_game_update }, if: :saved_change_to_closed_at?
 
   def submit_answer!(player:, answer_option:, received_at: Time.current)
-    room.with_lock { answers.create!(player:, answer_option:, received_at:) }
+    room.with_lock do
+      reload
+      answer = answers.create!(player:, answer_option:, received_at:)
+      update!(closed_at: answers.maximum(:received_at)) if answers.count == room.players.count
+      answer
+    end
+  end
+
+  def closes_at
+    closed_at || ends_at
   end
 
   def accepting_answers_at?(time)
-    persisted? && room.playing? && time >= started_at && time < ends_at
+    persisted? && room.playing? && time >= started_at && time < closes_at
   end
 
   def points_for(answer_option, at:)

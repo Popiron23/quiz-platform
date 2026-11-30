@@ -36,7 +36,9 @@ class PlayerRoomsController < ApplicationController
 
   def status
     no_store
-    render json: { finished: @room.finished? }
+    round = @room.current_round
+    render json: { finished: @room.finished?, round_id: round&.id,
+      round_open: round&.accepting_answers_at?(Time.current) || false }
   end
 
   def answer
