@@ -1,0 +1,11 @@
+finland:
+  quiz: geography
+  text: "Какой город является столицей Финляндии?"
+  position: 1
+  time_limit_seconds: 20
+
+norway:
+  quiz: geography
+  text: "Какой город является столицей Норвегии?"
+  position: 2
+  time_limit_seconds: 10
