@@ -1,0 +1,64 @@
+<section class="kit-section" id="kit-quizzes" aria-labelledby="quizzes-heading">
+  <header class="kit-section-heading">
+    <h2 id="quizzes-heading">Квизы ведущего</h2>
+    <a href="#kit-editor" class="button button-primary" data-action="ui-kit#newQuiz">Новый квиз</a>
+  </header>
+
+  <div class="kit-editor-grid">
+    <article class="kit-card kit-quiz-card">
+      <div class="kit-quiz-cover" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="kit-quiz-card-body">
+        <p class="kit-muted kit-meta">5 вопросов · Один правильный ответ</p>
+        <h3 data-ui-kit-target="quizTitle"><%= @quiz_title %></h3>
+        <div class="kit-actions">
+          <a href="#kit-host" class="button button-primary" data-action="ui-kit#openRoom">Открыть комнату</a>
+          <a href="#kit-editor" class="button button-secondary">Редактировать</a>
+        </div>
+      </div>
+    </article>
+
+    <div class="kit-card kit-editor-card" id="kit-editor">
+      <h3>Редактор квиза</h3>
+      <form class="kit-form" data-action="submit->ui-kit#saveQuiz" data-ui-kit-target="quizForm">
+        <div class="field kit-field">
+          <label for="demo-quiz-title">Название</label>
+          <input id="demo-quiz-title" name="title" type="text" value="<%= @quiz_title %>" required>
+        </div>
+        <div class="field kit-field">
+          <label for="demo-quiz-question">Вопрос</label>
+          <input id="demo-quiz-question" name="question" type="text" value="<%= @question %>" required>
+        </div>
+
+        <fieldset class="kit-fieldset">
+          <legend>Варианты ответа</legend>
+          <p id="demo-correct-hint" class="kit-muted kit-meta">Отметь один правильный вариант.</p>
+          <div class="kit-editor-options" data-ui-kit-target="editorOptions">
+            <% @options.each_with_index do |option, index| %>
+              <div class="kit-editor-option">
+                <input type="radio" name="correct" value="<%= index %>" aria-label="Вариант <%= index + 1 %> правильный"
+                  aria-describedby="demo-correct-hint" <%= "checked" if index == @correct_option %> required>
+                <input type="text" name="options[]" value="<%= option %>" aria-label="Текст варианта <%= index + 1 %>" required>
+              </div>
+            <% end %>
+          </div>
+          <template data-ui-kit-target="optionTemplate">
+            <div class="kit-editor-option" data-added-option>
+              <input type="radio" name="correct" aria-describedby="demo-correct-hint">
+              <input type="text" name="options[]" required>
+            </div>
+          </template>
+          <button type="button" class="button button-secondary kit-add-option" data-action="ui-kit#addOption">Добавить вариант</button>
+        </fieldset>
+
+        <div class="field kit-field kit-duration-field">
+          <label for="demo-question-duration">Время ответа, сек.</label>
+          <input id="demo-question-duration" type="number" name="duration" value="20" min="1" required>
+        </div>
+        <div class="kit-actions kit-editor-actions">
+          <button type="submit" class="button button-primary">Сохранить квиз</button>
+          <p class="kit-inline-notice" role="status" data-ui-kit-target="quizNotice"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

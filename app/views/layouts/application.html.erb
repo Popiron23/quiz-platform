@@ -23,7 +23,7 @@
       </nav>
     </header>
 
-    <main class="page">
+    <main class="page<%= " page-wide" if content_for?(:wide_page) %>">
       <% if flash[:notice] %>
         <p class="message message-notice" role="status"><%= flash[:notice] %></p>
       <% end %>

@@ -1,0 +1,85 @@
+<section class="kit-section" id="kit-host" aria-labelledby="host-heading">
+  <header class="kit-section-heading">
+    <div>
+      <h2 id="host-heading">Комната ведущего</h2>
+      <p>Одна страница для управления игрой и показа на проекторе.</p>
+    </div>
+  </header>
+
+  <div class="kit-switcher" role="group" aria-label="Состояния комнаты ведущего">
+    <% { lobby: "Лобби", round: "Вопрос", results: "Таблица лидеров", final: "Итоги" }.each do |phase, label| %>
+      <button type="button" aria-pressed="<%= phase == :lobby %>" aria-controls="host-<%= phase %>"
+        data-ui-kit-target="hostTab" data-ui-kit-phase-param="<%= phase %>" data-action="ui-kit#selectHost"><%= label %></button>
+    <% end %>
+  </div>
+
+  <div class="kit-projector" id="host-lobby" data-ui-kit-target="hostPanel" data-phase="lobby">
+    <div class="kit-lobby-grid">
+      <div class="kit-room-main">
+        <p class="kit-room-eyebrow" data-ui-kit-target="quizTitle"><%= @quiz_title %></p>
+        <h3>Код комнаты</h3>
+        <div class="kit-room-code"><%= @room_code %></div>
+        <div class="kit-actions">
+          <button type="button" class="button button-primary kit-projector-primary" data-action="ui-kit#startRound">Начать игру</button>
+          <button type="button" class="button kit-projector-secondary" data-action="ui-kit#copyCode">Скопировать код</button>
+        </div>
+        <p class="kit-copy-notice" role="status" data-ui-kit-target="copyNotice"></p>
+      </div>
+
+      <div class="kit-room-players">
+        <h4>Игроки <span><%= @players.length %></span></h4>
+        <ul>
+          <% @players.each_with_index do |player, index| %>
+            <li><span class="kit-player-initial kit-player-initial-<%= index %>" aria-hidden="true"><%= player.fetch(:name).first %></span><%= player.fetch(:name) %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="kit-projector" id="host-round" tabindex="-1" data-ui-kit-target="hostPanel" data-phase="round" hidden>
+    <div class="kit-round-header">
+      <div>
+        <p class="kit-room-eyebrow">Вопрос 2 из 5</p>
+        <h3><%= @question %></h3>
+      </div>
+      <div class="kit-timer" aria-label="Осталось 10 секунд">00:10</div>
+    </div>
+    <progress class="kit-timer-progress" value="10" max="20" aria-label="Остаток времени"></progress>
+    <ol class="kit-projector-answers">
+      <% @options.each_with_index do |option, index| %>
+        <li><span aria-hidden="true"><%= %w[А Б В Г][index] %></span><%= option %></li>
+      <% end %>
+    </ol>
+    <p class="kit-room-eyebrow kit-round-footer">Ответили 2 из <%= @players.length %></p>
+  </div>
+
+  <div class="kit-card kit-results" id="host-results" data-ui-kit-target="hostPanel" data-phase="results" hidden>
+    <div class="kit-result-heading">
+      <div>
+        <p class="kit-meta kit-muted">После вопроса 2 из 5</p>
+        <h3>Таблица лидеров</h3>
+      </div>
+      <span class="kit-pill kit-pill-success">Правильный ответ — <%= @options.fetch(@correct_option) %></span>
+    </div>
+    <%= render "leaderboard", caption: "Очки после второго вопроса", round_points: true %>
+    <div class="kit-actions kit-results-actions">
+      <button type="button" class="button button-primary" data-action="ui-kit#startRound">Следующий вопрос</button>
+      <button type="button" class="button button-secondary" data-action="ui-kit#finishGame">Завершить игру</button>
+    </div>
+  </div>
+
+  <div class="kit-card kit-results" id="host-final" tabindex="-1" data-ui-kit-target="hostPanel" data-phase="final" hidden>
+    <div class="kit-result-heading">
+      <div>
+        <p class="kit-meta kit-muted" data-ui-kit-target="quizTitle"><%= @quiz_title %></p>
+        <h3>Итоговый рейтинг</h3>
+      </div>
+      <span class="kit-pill kit-pill-success">Игра завершена</span>
+    </div>
+    <%= render "leaderboard", caption: "Итоги игры", round_points: false %>
+    <div class="kit-actions kit-results-actions">
+      <a href="#kit-quizzes" class="button button-secondary">К списку квизов</a>
+    </div>
+  </div>
+</section>
