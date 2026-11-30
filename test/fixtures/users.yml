@@ -1,3 +1,7 @@
 host:
   email_address: host@example.test
   password_digest: <%= BCrypt::Password.create("TestHost2026", cost: BCrypt::Engine::MIN_COST) %>
+
+other_host:
+  email_address: other-host@example.test
+  password_digest: <%= BCrypt::Password.create("TestHost2026", cost: BCrypt::Engine::MIN_COST) %>
