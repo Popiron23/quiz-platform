@@ -1,0 +1,91 @@
+<section class="kit-section" id="kit-player" aria-labelledby="player-heading">
+  <header class="kit-section-heading">
+    <div>
+      <h2 id="player-heading">Экран игрока</h2>
+      <p>Игрок подключается с телефона по коду комнаты.</p>
+    </div>
+  </header>
+
+  <div class="kit-player-grid">
+    <div class="kit-player-switcher kit-switcher" role="group" aria-label="Состояния экрана игрока">
+      <% { join: "Вход по коду", lobby: "Ожидание старта", question: "Вопрос", waiting: "Ответ отправлен", result: "Очки за ответ", final: "Итоги игры" }.each do |phase, label| %>
+        <button type="button" aria-pressed="<%= phase == :join %>" aria-controls="player-<%= phase %>"
+          data-ui-kit-target="playerTab" data-ui-kit-phase-param="<%= phase %>" data-action="ui-kit#selectPlayer"><%= label %></button>
+      <% end %>
+    </div>
+
+    <div class="kit-player-stage">
+      <div class="kit-phone">
+        <div class="kit-phone-bar"><span data-ui-kit-target="quizTitle"><%= @quiz_title %></span><span class="kit-phone-dot" aria-hidden="true"></span></div>
+
+        <div class="kit-phone-body" id="player-join" data-ui-kit-target="playerPanel" data-phase="join">
+          <h3>Войти в комнату</h3>
+          <form class="kit-form" data-action="submit->ui-kit#joinRoom">
+            <div class="field kit-field">
+              <label for="demo-room-code">Код комнаты</label>
+              <input id="demo-room-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                placeholder="<%= @room_code %>" aria-describedby="demo-room-hint demo-room-error" required
+                data-ui-kit-target="joinCode" data-action="input->ui-kit#clearJoinError">
+              <p class="kit-meta kit-muted" id="demo-room-hint">Код для примера — <%= @room_code %>.</p>
+              <p id="demo-room-error" class="kit-field-error" role="alert" data-ui-kit-target="joinError" hidden></p>
+            </div>
+            <div class="field kit-field">
+              <label for="demo-player-name">Имя</label>
+              <input id="demo-player-name" name="name" type="text" placeholder="Например, Саша" autocomplete="nickname"
+                maxlength="24" required data-ui-kit-target="joinName">
+            </div>
+            <button type="submit" class="button button-primary">Войти в комнату</button>
+          </form>
+        </div>
+
+        <div class="kit-phone-body" id="player-lobby" tabindex="-1" data-ui-kit-target="playerPanel" data-phase="lobby" hidden>
+          <span class="kit-pill kit-pill-success">Ты в комнате</span>
+          <h3>Ждём старта</h3>
+          <p><strong data-ui-kit-target="playerName">Саша</strong>, ведущий скоро начнёт игру.</p>
+          <p class="kit-muted"><%= @players.length %> игрока в комнате</p>
+        </div>
+
+        <div class="kit-phone-body" id="player-question" data-ui-kit-target="playerPanel" data-phase="question" hidden>
+          <div class="kit-phone-question-info">
+            <p class="kit-meta kit-muted">Вопрос 2 из 5</p>
+            <span class="kit-phone-timer" aria-label="Осталось 10 секунд">00:10</span>
+          </div>
+          <progress class="kit-timer-progress" value="10" max="20" aria-label="Остаток времени"></progress>
+          <form class="kit-form" data-action="submit->ui-kit#submitAnswer change->ui-kit#enableAnswer">
+            <fieldset class="kit-fieldset kit-answer-group">
+              <legend><%= @question %></legend>
+              <% @options.each_with_index do |option, index| %>
+                <label class="kit-answer-choice">
+                  <input type="radio" name="answer" value="<%= index %>" data-correct="<%= index == @correct_option %>" required>
+                  <span><%= option %></span>
+                </label>
+              <% end %>
+            </fieldset>
+            <button type="submit" class="button button-primary" data-ui-kit-target="answerSubmit" disabled>Отправить ответ</button>
+          </form>
+        </div>
+
+        <div class="kit-phone-body" id="player-waiting" tabindex="-1" data-ui-kit-target="playerPanel" data-phase="waiting" hidden>
+          <span class="kit-pill kit-pill-success">Ответ принят</span>
+          <h3>Ждём конца раунда</h3>
+          <p>Результат появится, когда закончится время.</p>
+        </div>
+
+        <div class="kit-phone-body" id="player-result" data-ui-kit-target="playerPanel" data-phase="result" hidden>
+          <p class="kit-meta kit-muted">Вопрос 2 из 5</p>
+          <h3 data-ui-kit-target="answerResult">Правильный ответ</h3>
+          <p class="kit-score"><strong data-ui-kit-target="answerPoints">+750</strong> <span>очков</span></p>
+          <p>Верный вариант — <strong><%= @options.fetch(@correct_option) %></strong>.</p>
+        </div>
+
+        <div class="kit-phone-body" id="player-final" data-ui-kit-target="playerPanel" data-phase="final" hidden>
+          <span class="kit-pill kit-pill-success">Игра завершена</span>
+          <h3>Твой результат</h3>
+          <p class="kit-score">3 <span>место</span></p>
+          <p class="kit-muted">2 670 очков за игру</p>
+          <button type="button" class="button button-secondary" data-ui-kit-phase-param="join" data-action="ui-kit#selectPlayer">К входу по коду</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

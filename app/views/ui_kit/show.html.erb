@@ -1,0 +1,60 @@
+<% content_for :title, "UI Kit" %>
+<% content_for :wide_page, "true" %>
+
+<div class="ui-kit" data-controller="ui-kit" data-ui-kit-room-code-value="<%= @room_code %>">
+  <section class="kit-hero" aria-labelledby="kit-title">
+    <div class="kit-hero-copy">
+      <h1 id="kit-title">UI Kit</h1>
+      <p>Экраны ведущего и игрока на демонстрационных данных.</p>
+    </div>
+    <div class="kit-hero-art" aria-hidden="true">
+      <span class="kit-art-card kit-art-back"></span>
+      <span class="kit-art-card kit-art-front"><i></i><i></i><i></i><i></i></span>
+    </div>
+  </section>
+
+  <nav class="kit-nav" aria-label="Разделы UI Kit">
+    <a href="#kit-quizzes">Квизы</a>
+    <a href="#kit-host">Комната ведущего</a>
+    <a href="#kit-player">Игрок</a>
+    <a href="#kit-elements">Компоненты</a>
+  </nav>
+
+  <%= render "quiz_editor" %>
+  <%= render "host_preview" %>
+  <%= render "player_preview" %>
+
+  <section class="kit-section" id="kit-elements" aria-labelledby="elements-heading">
+    <header class="kit-section-heading">
+      <h2 id="elements-heading">Компоненты</h2>
+    </header>
+
+    <div class="kit-component-grid">
+      <div class="kit-card kit-component-card">
+        <h3>Типографика</h3>
+        <p class="kit-type-title">Вокруг света</p>
+        <p class="kit-type-subtitle">Вопрос и варианты ответа</p>
+        <p class="kit-muted">Код комнаты и подсказки</p>
+      </div>
+
+      <div class="kit-card kit-component-card">
+        <h3>Кнопки</h3>
+        <div class="kit-actions">
+          <%= link_to "Регистрация", new_registration_path, class: "button button-primary" %>
+          <%= link_to "Вход", new_session_path, class: "button button-secondary" %>
+          <button type="button" class="button button-primary" disabled>Отправить ответ</button>
+        </div>
+      </div>
+
+      <div class="kit-card kit-component-card">
+        <h3>Состояния</h3>
+        <ul class="kit-state-list">
+          <li><span class="kit-pill kit-pill-neutral">Ожидание</span></li>
+          <li><span class="kit-pill kit-pill-success">Ответ принят</span></li>
+          <li><span class="kit-pill kit-pill-error">Время истекло</span></li>
+        </ul>
+        <p class="kit-field-error">Комната с таким кодом не найдена.</p>
+      </div>
+    </div>
+  </section>
+</div>
