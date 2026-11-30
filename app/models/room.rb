@@ -25,6 +25,10 @@ class Room < ApplicationRecord
     rounds.last
   end
 
+  def next_question
+    quiz.questions.where.not(id: rounds.select(:question_id)).first
+  end
+
   def start_next_round!(at: Time.current)
     with_lock do
       previous_round = current_round
@@ -50,6 +54,10 @@ class Room < ApplicationRecord
 
       update!(status: :finished)
     end
+  end
+
+  def stop!
+    with_lock { update!(status: :finished) unless finished? }
   end
 
   def leaderboard
@@ -82,9 +90,5 @@ class Room < ApplicationRecord
 
   def quiz_is_ready
     errors.add(:quiz, :not_ready) if quiz && !quiz.ready_to_play?
-  end
-
-  def next_question
-    quiz.questions.where.not(id: rounds.select(:question_id)).first
   end
 end

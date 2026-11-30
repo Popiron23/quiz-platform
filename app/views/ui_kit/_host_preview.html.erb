@@ -62,7 +62,7 @@
       </div>
       <span class="kit-pill kit-pill-success">Правильный ответ — <%= @options.fetch(@correct_option) %></span>
     </div>
-    <%= render "leaderboard", caption: "Очки после второго вопроса", round_points: true %>
+    <%= render "shared/leaderboard", entries: @players, caption: "Очки после второго вопроса", round_points: true %>
     <div class="kit-actions kit-results-actions">
       <button type="button" class="button button-primary" data-action="ui-kit#startRound">Следующий вопрос</button>
       <button type="button" class="button button-secondary" data-action="ui-kit#finishGame">Завершить игру</button>
@@ -77,7 +77,7 @@
       </div>
       <span class="kit-pill kit-pill-success">Игра завершена</span>
     </div>
-    <%= render "leaderboard", caption: "Итоги игры", round_points: false %>
+    <%= render "shared/leaderboard", entries: @players, caption: "Итоги игры", round_points: false %>
     <div class="kit-actions kit-results-actions">
       <a href="#kit-quizzes" class="button button-secondary">К списку квизов</a>
     </div>

@@ -5,40 +5,25 @@
   <%= link_to "К квизу", quiz_path(@room.quiz), class: "quiz-back-link" %>
   <header class="quiz-page-heading">
     <h1 id="room-title"><%= @room.quiz.title %></h1>
-    <span class="kit-pill kit-pill-neutral"><%= t("rooms.statuses.#{@room.status}") %></span>
+    <div class="game-room-actions">
+      <span class="kit-pill kit-pill-neutral"><%= t("rooms.statuses.#{@room.status}") %></span>
+      <% unless @room.finished? %>
+        <%= button_to "Остановить квиз", stop_room_path(@room), class: "button button-secondary" %>
+      <% end %>
+    </div>
   </header>
 
-  <div class="kit-projector game-projector">
-    <div class="kit-lobby-grid">
-      <div>
-        <% if @room.lobby? %>
-          <h2>Код комнаты</h2>
-          <p class="kit-room-code"><%= @room.code %></p>
-          <p class="kit-room-eyebrow">Игроки могут ввести этот код на странице входа.</p>
-          <div class="kit-actions">
-            <%= link_to "Вход для игроков", join_room_path(code: @room.code), class: "button button-primary kit-projector-primary" %>
-            <%= link_to "Обновить список", room_path(@room), class: "button kit-projector-secondary", data: { turbo: false } %>
-          </div>
-        <% else %>
-          <h2><%= t("rooms.statuses.#{@room.status}") %></h2>
-        <% end %>
-      </div>
-
-      <aside class="kit-room-players game-lobby-players" aria-labelledby="lobby-players-title">
-        <h3 id="lobby-players-title">Игроки <span><%= @players.size %></span></h3>
-        <% if @players.empty? %>
-          <p>Пока никто не подключился.</p>
-        <% else %>
-          <ul>
-            <% @players.each_with_index do |player, index| %>
-              <li>
-                <span class="kit-player-initial kit-player-initial-<%= index % 3 %>" aria-hidden="true"><%= player.name.first %></span>
-                <span><%= player.name %></span>
-              </li>
-            <% end %>
-          </ul>
-        <% end %>
-      </aside>
-    </div>
-  </div>
+  <%= turbo_frame_tag "host_game" do %>
+    <% if @room.lobby? %>
+      <%= render "lobby" %>
+    <% elsif @room.finished? %>
+      <%= render "results", finished: true %>
+    <% elsif @round_open %>
+      <%= render "round" %>
+    <% elsif @round %>
+      <%= render "results", finished: false %>
+    <% else %>
+      <p>Раунд ещё не открыт.</p>
+    <% end %>
+  <% end %>
 </section>

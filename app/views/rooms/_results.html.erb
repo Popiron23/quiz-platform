@@ -1,0 +1,23 @@
+<section class="kit-card kit-results" aria-labelledby="host-results-title">
+  <div class="kit-result-heading">
+    <div>
+      <% unless finished %><p class="kit-meta kit-muted">После вопроса <%= @round.position %></p><% end %>
+      <h2 id="host-results-title"><%= finished ? "Итоговый рейтинг" : "Таблица лидеров" %></h2>
+    </div>
+    <% unless finished %>
+      <span class="kit-pill kit-pill-success">Правильный ответ — <%= @round.correct_option.text %></span>
+    <% end %>
+  </div>
+
+  <%= render "shared/leaderboard", entries: @leaderboard, caption: finished ? "Итоги игры" : "Очки после раунда",
+    round_points: !finished %>
+
+  <div class="kit-actions">
+    <% if finished %>
+      <%= link_to "Мои квизы", quizzes_path, class: "button button-secondary", data: { turbo_frame: "_top" } %>
+    <% else %>
+      <%= button_to(@another_question ? "Следующий вопрос" : "Завершить игру", advance_room_path(@room),
+        params: { round_id: @round.id }, class: "button button-primary", form: { data: { turbo_frame: "_top" } }) %>
+    <% end %>
+  </div>
+</section>

@@ -8,9 +8,9 @@ class UiKitController < ApplicationController
     @options = %w[Осло Хельсинки Копенгаген Стокгольм]
     @correct_option = 1
     @players = [
-      { name: "Лера", score: 3420, earned: 750 },
-      { name: "Даня", score: 3010, earned: 620 },
-      { name: "Саша", score: 2670, earned: 0 }
+      { name: "Лера", points: 3420, earned: 750, place: 1 },
+      { name: "Даня", points: 3010, earned: 620, place: 2 },
+      { name: "Саша", points: 2670, earned: 0, place: 3 }
     ]
   end
 end

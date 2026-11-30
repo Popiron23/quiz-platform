@@ -1,0 +1,11 @@
+<div class="kit-projector game-projector">
+  <p class="kit-room-eyebrow">Вопрос <%= @round.position %> из <%= @room.quiz.questions.size %></p>
+  <h2><%= @round.question.text %></h2>
+  <%= render "shared/round_timer", round: @round, now: @now, refresh_path: room_path(@room) %>
+
+  <ol class="kit-projector-answers">
+    <% @round.question.answer_options.each do |option| %>
+      <li><span aria-hidden="true"><%= option.position %></span><%= option.text %></li>
+    <% end %>
+  </ol>
+</div>

@@ -49,6 +49,35 @@
 .player-game-panel { overflow-wrap: anywhere; }
 .player-game-panel .kit-meta { margin-bottom: 0.5rem; }
 
+.game-room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.game-round-clock { margin-block: 1rem; }
+
+.game-round-clock-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 650;
+}
+
+.game-round-clock .kit-timer-progress { margin: 0.625rem 0 0; }
+.player-game-panel .kit-timer { color: var(--kit-success-text); background: var(--kit-success-bg); font-size: 1.125rem; }
+.player-game-panel .game-answer-form { margin-top: 0; }
+.game-answer-form > .button { width: 100%; }
+.game-empty-ranking { margin: 1rem 0; }
+
+.kit-results #host-results-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
 @media (max-width: 38rem) {
   .game-projector .kit-lobby-grid { grid-template-columns: minmax(0, 1fr); }
   .quiz-open-rooms li > a { margin-inline-start: 0; }
