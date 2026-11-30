@@ -1,5 +1,6 @@
 class Quiz < ApplicationRecord
   belongs_to :user, inverse_of: :quizzes
+  has_many :rooms, dependent: :destroy, inverse_of: :quiz
   has_many :questions, -> { order(:position) }, dependent: :destroy, inverse_of: :quiz
 
   validates :title, presence: true
