@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= content_for?(:title) ? "#{yield(:title)} · Квиз-платформа" : "Квиз-платформа" %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="turbo-cache-control" content="no-cache">
+    <link rel="icon" href="data:,">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <nav class="header-content" aria-label="Главное меню">
+        <%= link_to "Квиз-платформа", root_path, class: "site-name" %>
+        <% if authenticated? %>
+          <%= button_to "Выйти", session_path, method: :delete, class: "button button-secondary" %>
+        <% else %>
+          <%= link_to "Войти", new_session_path, class: "button button-secondary" %>
+        <% end %>
+      </nav>
+    </header>
+
+    <main class="page">
+      <% if flash[:notice] %>
+        <p class="message message-notice" role="status"><%= flash[:notice] %></p>
+      <% end %>
+      <% if flash[:alert] %>
+        <p class="message message-alert" role="alert"><%= flash[:alert] %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
+  </body>
+</html>
