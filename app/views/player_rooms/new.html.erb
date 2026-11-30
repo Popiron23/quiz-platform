@@ -1,0 +1,23 @@
+<% content_for :title, "Вход по коду" %>
+
+<section class="panel quiz-page" aria-labelledby="join-room-title">
+  <h1 id="join-room-title">Войти по коду</h1>
+  <p>Введи код с экрана ведущего и своё имя.</p>
+
+  <% if @entry_error %>
+    <p class="message message-alert" role="alert"><%= @entry_error %></p>
+  <% end %>
+
+  <%= form_with scope: :entry, url: join_room_path, class: "kit-form game-entry-form" do |form| %>
+    <div class="field">
+      <%= form.label :code, "Код комнаты" %>
+      <%= form.text_field :code, value: @code, inputmode: "numeric", pattern: "[0-9]{6}", maxlength: 6,
+        placeholder: "Шесть цифр", autocomplete: "off", required: true %>
+    </div>
+    <div class="field">
+      <%= form.label :name, "Имя игрока" %>
+      <%= form.text_field :name, value: @name, placeholder: "Например, Саша", autocomplete: "nickname", required: true %>
+    </div>
+    <%= form.submit "Войти в комнату", class: "button button-primary" %>
+  <% end %>
+</section>

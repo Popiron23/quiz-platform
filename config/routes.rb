@@ -5,5 +5,17 @@ Rails.application.routes.draw do
 
   resource :registration, only: %i[new create]
   resource :session, only: %i[new create destroy]
-  resources :quizzes, only: :index
+  resources :quizzes, only: %i[index new create show] do
+    resources :rooms, only: :create
+  end
+  resources :rooms, only: :show do
+    post :advance, on: :member
+    post :stop, on: :member
+  end
+
+  get "join", to: "player_rooms#new", as: :join_room
+  post "join", to: "player_rooms#create"
+  get "play/:room_id", to: "player_rooms#show", as: :play_room
+  get "play/:room_id/status", to: "player_rooms#status", as: :play_room_status
+  post "play/:room_id/answers", to: "player_rooms#answer", as: :play_room_answers
 end

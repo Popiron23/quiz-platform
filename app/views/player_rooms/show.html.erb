@@ -1,0 +1,22 @@
+<% content_for :title, @room.quiz.title %>
+
+<section class="panel quiz-page player-game-panel" aria-labelledby="player-room-title">
+  <p class="kit-meta kit-muted"><%= @room.quiz.title %></p>
+  <%= turbo_frame_tag "player_game" do %>
+    <% if @room.finished? %>
+      <%= render "final" %>
+    <% elsif @round_open %>
+      <%= render "round" %>
+    <% elsif @round %>
+      <%= render "result" %>
+    <% else %>
+      <div data-controller="game-state" data-game-state-url-value="<%= play_room_path(room_id: @room.id) %>"
+        data-game-state-poll-delay-value="<%= @poll_delay_ms %>">
+        <h1 id="player-room-title">Ожидание старта</h1>
+        <p><strong><%= @player.name %></strong>, ты в комнате <span class="room-code-inline"><%= @room.code %></span>.</p>
+        <p class="kit-muted">Ведущий начнёт игру, когда игроки соберутся.</p>
+        <%= link_to "Обновить", play_room_path(room_id: @room.id), class: "button button-secondary", data: { turbo: false } %>
+      </div>
+    <% end %>
+  <% end %>
+</section>

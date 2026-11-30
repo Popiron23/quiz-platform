@@ -1,0 +1,23 @@
+<p class="kit-meta kit-muted">Вопрос <%= @round.position %> из <%= @room.quiz.questions.size %></p>
+<h1 id="player-room-title"><%= @answer ? "Ответ принят" : @round.question.text %></h1>
+<%= render "shared/round_timer", round: @round, now: @now, refresh_path: play_room_path(room_id: @room.id),
+  status_path: play_room_status_path(room_id: @room.id) %>
+
+<% if @answer %>
+  <p>Результат появится, когда закончится время.</p>
+<% else %>
+  <%= form_with scope: :answer, url: play_room_answers_path(room_id: @room.id), class: "kit-form game-answer-form",
+    data: { turbo_frame: "_top" } do |form| %>
+    <%= form.hidden_field :round_id, value: @round.id %>
+    <fieldset class="kit-fieldset kit-answer-group">
+      <legend>Выбери один вариант</legend>
+      <% @round.question.answer_options.each do |option| %>
+        <label class="kit-answer-choice">
+          <%= form.radio_button :answer_option_id, option.id, required: true %>
+          <span><%= option.text %></span>
+        </label>
+      <% end %>
+    </fieldset>
+    <%= form.submit "Отправить ответ", class: "button button-primary" %>
+  <% end %>
+<% end %>

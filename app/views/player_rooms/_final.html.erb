@@ -1,0 +1,6 @@
+<h1 id="player-room-title">Игра завершена</h1>
+<% if (entry = @leaderboard.find { |player| player.fetch(:player_id) == @player.id }) %>
+  <p>Твоё место — <strong><%= entry.fetch(:place) %></strong>. Всего очков — <strong><%= entry.fetch(:points) %></strong>.</p>
+<% end %>
+<%= render "shared/leaderboard", entries: @leaderboard, caption: "Итоги игры", round_points: false %>
+<%= link_to "Войти в другую комнату", join_room_path, class: "button button-secondary", data: { turbo_frame: "_top" } %>

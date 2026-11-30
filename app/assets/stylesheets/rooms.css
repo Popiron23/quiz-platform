@@ -1,0 +1,84 @@
+.game-projector h2 {
+  margin: 0;
+  font-size: clamp(1.375rem, 3.75vw, 2.875rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.game-projector .kit-room-eyebrow { margin-bottom: 1rem; }
+.game-projector .kit-lobby-grid { grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem); }
+.game-projector .game-lobby-players { min-width: 0; }
+
+.game-projector .game-lobby-players h3 {
+  margin: 0 0 0.875rem;
+  font-size: 1.125rem;
+  letter-spacing: normal;
+}
+
+.game-lobby-players h3 span { margin-inline-start: 0.25rem; color: #bfdbcb; }
+.game-lobby-players p { margin: 0; color: #d5e5dc; }
+.game-lobby-players li { overflow-wrap: anywhere; }
+.game-lobby-players .kit-player-initial { flex: 0 0 1.875rem; }
+
+.room-code-inline {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.quiz-open-rooms {
+  margin-bottom: 1rem;
+  padding: clamp(1rem, 3.5vw, 1.625rem);
+}
+
+.quiz-open-rooms h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.quiz-open-rooms ul { margin: 0; padding: 0; list-style: none; }
+
+.quiz-open-rooms li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding-block: 0.625rem;
+  border-top: 1px solid var(--border);
+}
+
+.quiz-open-rooms li:last-child { padding-bottom: 0; }
+.quiz-open-rooms li > a { margin-inline-start: auto; }
+.game-entry-form .button { width: 100%; }
+.player-game-panel { overflow-wrap: anywhere; }
+.player-game-panel .kit-meta { margin-bottom: 0.5rem; }
+
+.game-room-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.game-round-clock { margin-block: 1rem; }
+
+.game-round-clock-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 650;
+}
+
+.game-round-clock .kit-timer-progress { margin: 0.625rem 0 0; }
+.player-game-panel .kit-timer { color: var(--kit-success-text); background: var(--kit-success-bg); font-size: 1.125rem; }
+.player-game-panel .game-answer-form { margin-top: 0; }
+.game-answer-form > .button { width: 100%; }
+.game-empty-ranking { margin: 1rem 0; }
+
+.kit-results #host-results-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+@media (max-width: 38rem) {
+  .game-projector .kit-lobby-grid { grid-template-columns: minmax(0, 1fr); }
+  .quiz-open-rooms li > a { margin-inline-start: 0; }
+}

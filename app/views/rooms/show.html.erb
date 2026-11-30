@@ -1,0 +1,29 @@
+<% content_for :title, @room.quiz.title %>
+<% content_for :wide_page, "true" %>
+
+<section class="quiz-page" aria-labelledby="room-title">
+  <%= link_to "К квизу", quiz_path(@room.quiz), class: "quiz-back-link" %>
+  <header class="quiz-page-heading">
+    <h1 id="room-title"><%= @room.quiz.title %></h1>
+    <div class="game-room-actions">
+      <span class="kit-pill kit-pill-neutral"><%= t("rooms.statuses.#{@room.status}") %></span>
+      <% unless @room.finished? %>
+        <%= button_to "Остановить квиз", stop_room_path(@room), class: "button button-secondary" %>
+      <% end %>
+    </div>
+  </header>
+
+  <%= turbo_frame_tag "host_game" do %>
+    <% if @room.lobby? %>
+      <%= render "lobby" %>
+    <% elsif @room.finished? %>
+      <%= render "results", finished: true %>
+    <% elsif @round_open %>
+      <%= render "round" %>
+    <% elsif @round %>
+      <%= render "results", finished: false %>
+    <% else %>
+      <p>Раунд ещё не открыт.</p>
+    <% end %>
+  <% end %>
+</section>

@@ -1,0 +1,20 @@
+<% option_id = "#{field_id}-option-#{option_key}" %>
+
+<div class="quiz-option" data-quiz-option>
+  <div class="kit-editor-option quiz-option-row">
+    <%= radio_button_tag "#{field_name}[correct_option]", option_key, option&.correct?, id: "#{option_id}-correct",
+      required: true, aria: { label: "Вариант #{number} правильный", describedby: "#{field_id}-hint" } %>
+    <%= text_field_tag "#{field_name}[options][#{option_key}][text]", option&.text,
+      id: option_id, placeholder: "Вариант ответа", required: true, aria: { label: "Текст варианта #{number}" } %>
+    <button type="button" class="button button-secondary quiz-remove-button" data-action="quiz-editor#removeOption"
+      aria-label="Удалить вариант <%= number %>" <%= "disabled" unless removable %>>Удалить</button>
+  </div>
+
+  <% if option&.errors&.any? %>
+    <ul class="quiz-option-errors">
+      <% option.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

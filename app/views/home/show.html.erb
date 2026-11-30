@@ -3,12 +3,16 @@
 
   <% if authenticated? %>
     <p class="account-status">Ты вошёл как <strong><%= Current.user.email_address %></strong>.</p>
-    <%= link_to "Мои квизы", quizzes_path, class: "button button-primary" %>
-  <% else %>
-    <p>Вход для ведущих квизов.</p>
     <div class="actions">
-      <%= link_to "Создать аккаунт", new_registration_path, class: "button button-primary" %>
+      <%= link_to "Мои квизы", quizzes_path, class: "button button-primary" %>
+      <%= link_to "Войти по коду", join_room_path, class: "button button-secondary" %>
+    </div>
+  <% else %>
+    <p>Введи код комнаты, чтобы сыграть, или войди как ведущий.</p>
+    <div class="actions">
+      <%= link_to "Войти по коду", join_room_path, class: "button button-primary" %>
       <%= link_to "Войти", new_session_path, class: "button button-secondary" %>
+      <%= link_to "Создать аккаунт", new_registration_path, class: "button button-secondary" %>
     </div>
   <% end %>
   <p class="form-footer"><%= link_to "UI Kit", ui_kit_path %></p>

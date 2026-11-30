@@ -1,0 +1,42 @@
+<% content_for :title, "Новый квиз" %>
+<% content_for :wide_page, "true" %>
+
+<section class="quiz-page quiz-page-narrow" aria-labelledby="quiz-editor-title">
+  <%= link_to "Мои квизы", quizzes_path, class: "quiz-back-link" %>
+  <header class="quiz-page-heading">
+    <div>
+      <h1 id="quiz-editor-title">Новый квиз</h1>
+      <p>Добавь вопросы и отметь один правильный вариант в каждом.</p>
+    </div>
+  </header>
+
+  <%= form_with model: @quiz, class: "quiz-editor", data: { controller: "quiz-editor" } do |form| %>
+    <% if @quiz.errors.any? %>
+      <ul class="message message-alert" role="alert">
+        <% @quiz.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="kit-card quiz-title-field field">
+      <%= form.label :title, "Название квиза" %>
+      <%= form.text_field :title, placeholder: "Например, Вокруг света", required: true %>
+    </div>
+
+    <div class="quiz-editor-questions" data-quiz-editor-target="questions" data-next-index="<%= @quiz.questions.size %>">
+      <% @quiz.questions.each_with_index do |question, index| %>
+        <%= render "question_fields", question: question, question_key: index, number: index + 1, removable: @quiz.questions.size > 1 %>
+      <% end %>
+    </div>
+
+    <template data-quiz-editor-target="questionTemplate">
+      <%= render "question_fields", question: @blank_question, question_key: "NEW_QUESTION", number: 1, removable: true %>
+    </template>
+
+    <div class="quiz-editor-actions">
+      <button type="button" class="button button-secondary" data-action="quiz-editor#addQuestion">Добавить вопрос</button>
+      <%= form.submit "Сохранить квиз", class: "button button-primary" %>
+    </div>
+  <% end %>
+</section>
