@@ -4,7 +4,7 @@
   padding-bottom: 4rem;
 }
 
-.ui-kit {
+.ui-kit, .quiz-page {
   --kit-forest: #102d24;
   --kit-forest-light: #204d3c;
   --kit-mint: #c5edb2;

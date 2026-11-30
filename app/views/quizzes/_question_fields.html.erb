@@ -1,0 +1,48 @@
+<% field_name = "quiz[questions][#{question_key}]" %>
+<% field_id = "quiz-question-#{question_key}" %>
+
+<section class="kit-card quiz-question-card" aria-labelledby="<%= field_id %>-heading" data-quiz-editor-target="question">
+  <header class="quiz-question-heading">
+    <h2 id="<%= field_id %>-heading" data-quiz-question-heading>Вопрос <%= number %></h2>
+    <button type="button" class="button button-secondary quiz-remove-button" data-action="quiz-editor#removeQuestion"
+      data-quiz-remove-question <%= "disabled" unless removable %>>Удалить вопрос</button>
+  </header>
+
+  <% if question.errors.any? %>
+    <ul class="message message-alert">
+      <% question.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="quiz-editor-fields">
+    <div class="field quiz-question-text">
+      <%= label_tag "#{field_id}-text", "Текст вопроса" %>
+      <%= text_area_tag "#{field_name}[text]", question.text, id: "#{field_id}-text", rows: 2, required: true,
+        placeholder: "Что спросить у игроков?", data: { quiz_question_text: true } %>
+    </div>
+
+    <div class="field kit-duration-field">
+      <%= label_tag "#{field_id}-time", "Время ответа, сек." %>
+      <%= number_field_tag "#{field_name}[time_limit_seconds]", question.time_limit_seconds, id: "#{field_id}-time",
+        min: 1, step: 1, required: true %>
+    </div>
+
+    <fieldset class="kit-fieldset">
+      <legend>Варианты ответа</legend>
+      <p class="kit-meta kit-muted" id="<%= field_id %>-hint">Отметь кружком правильный вариант.</p>
+      <div class="kit-editor-options" data-quiz-options data-next-index="<%= question.answer_options.size %>">
+        <% question.answer_options.each_with_index do |option, index| %>
+          <%= render "answer_fields", option: option, option_key: index, number: index + 1,
+            field_id: field_id, field_name: field_name, removable: question.answer_options.size > 2 %>
+        <% end %>
+      </div>
+      <template data-quiz-option-template>
+        <%= render "answer_fields", option: nil, option_key: "NEW_OPTION", number: 1,
+          field_id: field_id, field_name: field_name, removable: true %>
+      </template>
+      <button type="button" class="button button-secondary kit-add-option" data-action="quiz-editor#addOption">Добавить вариант</button>
+    </fieldset>
+  </div>
+</section>

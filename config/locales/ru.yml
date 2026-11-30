@@ -20,11 +20,13 @@ ru:
       quiz:
         user: "Владелец"
         title: "Название квиза"
+        questions: "Вопросы"
       question:
         quiz: "Квиз"
         text: "Текст вопроса"
         position: "Порядковый номер"
         time_limit_seconds: "Время ответа"
+        answer_options: "Варианты ответа"
       answer_option:
         question: "Вопрос"
         text: "Текст варианта"
@@ -53,6 +55,11 @@ ru:
         received_at: "Время получения ответа"
     errors:
       models:
+        quiz:
+          attributes:
+            base:
+              question_required: "Добавь хотя бы один вопрос."
+              question_incomplete: "В вопросе №%{position} нужны минимум два варианта и один правильный ответ."
         user:
           attributes:
             email_address:

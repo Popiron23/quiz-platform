@@ -1,0 +1,38 @@
+<% content_for :title, @quiz.title %>
+<% content_for :wide_page, "true" %>
+
+<section class="quiz-page quiz-page-narrow" aria-labelledby="saved-quiz-title">
+  <%= link_to "Мои квизы", quizzes_path, class: "quiz-back-link" %>
+  <header class="quiz-page-heading">
+    <div>
+      <h1 id="saved-quiz-title"><%= @quiz.title %></h1>
+      <p>Вопросов <%= @quiz.questions.size %></p>
+    </div>
+  </header>
+
+  <% if @quiz.questions.empty? %>
+    <div class="kit-card quiz-empty"><p>В этом квизе пока нет вопросов.</p></div>
+  <% else %>
+    <div class="quiz-editor-questions">
+      <% @quiz.questions.each do |question| %>
+        <article class="kit-card quiz-question-card" aria-labelledby="saved-question-<%= question.id %>">
+          <header class="quiz-question-heading">
+            <div>
+              <p class="kit-meta kit-muted">Вопрос <%= question.position %></p>
+              <h2 id="saved-question-<%= question.id %>"><%= question.text %></h2>
+            </div>
+            <span class="kit-pill kit-pill-neutral"><%= question.time_limit_seconds %> сек.</span>
+          </header>
+          <ol class="quiz-preview-options">
+            <% question.answer_options.each do |option| %>
+              <li class="<%= "quiz-preview-correct" if option.correct? %>">
+                <span><%= option.text %></span>
+                <% if option.correct? %><span class="kit-pill kit-pill-success">Правильный ответ</span><% end %>
+              </li>
+            <% end %>
+          </ol>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+</section>

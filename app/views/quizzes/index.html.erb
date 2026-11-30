@@ -1,7 +1,33 @@
 <% content_for :title, "Мои квизы" %>
+<% content_for :wide_page, "true" %>
 
-<section class="panel" aria-labelledby="quizzes-title">
-  <h1 id="quizzes-title">Мои квизы</h1>
-  <p class="account-status">Ты вошёл как <strong><%= Current.user.email_address %></strong>.</p>
-  <p>У тебя пока нет квизов.</p>
+<section class="quiz-page" aria-labelledby="quizzes-title">
+  <header class="quiz-page-heading">
+    <div>
+      <h1 id="quizzes-title">Мои квизы</h1>
+      <p class="account-status">Ты вошёл как <strong><%= Current.user.email_address %></strong>.</p>
+    </div>
+    <%= link_to "Создать квиз", new_quiz_path, class: "button button-primary" %>
+  </header>
+
+  <% if @quizzes.empty? %>
+    <div class="kit-card quiz-empty">
+      <h2>У тебя пока нет квизов</h2>
+      <p>Создай первый квиз с вопросами и вариантами ответа.</p>
+    </div>
+  <% else %>
+    <div class="quiz-list">
+      <% @quizzes.each do |quiz| %>
+        <article class="kit-card kit-quiz-card">
+          <div class="kit-quiz-cover" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="kit-quiz-card-body">
+            <p class="kit-meta kit-muted">Вопросов <%= quiz.questions.size %></p>
+            <h2><%= quiz.title %></h2>
+            <%= link_to "Открыть квиз", quiz_path(quiz), class: "button button-secondary",
+              aria: { label: "Открыть квиз «#{quiz.title}»" } %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
 </section>

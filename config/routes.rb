@@ -5,5 +5,5 @@ Rails.application.routes.draw do
 
   resource :registration, only: %i[new create]
   resource :session, only: %i[new create destroy]
-  resources :quizzes, only: :index
+  resources :quizzes, only: %i[index new create show]
 end
