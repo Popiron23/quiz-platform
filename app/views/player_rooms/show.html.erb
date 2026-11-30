@@ -1,0 +1,11 @@
+<% content_for :title, @room.quiz.title %>
+
+<section class="panel quiz-page player-game-panel" aria-labelledby="player-room-title">
+  <p class="kit-meta kit-muted"><%= @room.quiz.title %></p>
+  <h1 id="player-room-title"><%= t("rooms.statuses.#{@room.status}") %></h1>
+  <p><strong><%= @player.name %></strong>, ты в комнате <span class="room-code-inline"><%= @room.code %></span>.</p>
+  <% if @room.lobby? %>
+    <p class="kit-muted">Ведущий начнёт игру, когда игроки соберутся.</p>
+    <%= link_to "Обновить", play_room_path(room_id: @room.id), class: "button button-secondary", data: { turbo: false } %>
+  <% end %>
+</section>

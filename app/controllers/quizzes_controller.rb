@@ -5,6 +5,7 @@ class QuizzesController < ApplicationController
 
   def show
     @quiz = Current.user.quizzes.includes(questions: :answer_options).find(params[:id])
+    @open_rooms = @quiz.rooms.open.order(created_at: :desc, id: :desc)
   end
 
   def new

@@ -105,6 +105,10 @@ ru:
             received_at:
               outside_round: "должно попадать в интервал от начала раунда до дедлайна."
   rooms:
+    statuses:
+      lobby: "Ожидание старта"
+      playing: "Игра идёт"
+      finished: "Игра завершена"
     errors:
       finished: "Игра в этой комнате уже завершена."
       round_in_progress: "Дождись окончания текущего раунда."

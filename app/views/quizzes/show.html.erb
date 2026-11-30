@@ -8,7 +8,28 @@
       <h1 id="saved-quiz-title"><%= @quiz.title %></h1>
       <p>Вопросов <%= @quiz.questions.size %></p>
     </div>
+    <% if @quiz.ready_to_play? %>
+      <%= button_to "Открыть комнату", quiz_rooms_path(@quiz), class: "button button-primary" %>
+    <% else %>
+      <p>Квиз пока не готов к игре.</p>
+    <% end %>
   </header>
+
+  <% if @open_rooms.any? %>
+    <section class="kit-card quiz-open-rooms" aria-labelledby="open-rooms-title">
+      <h2 id="open-rooms-title">Открытые комнаты</h2>
+      <ul>
+        <% @open_rooms.each do |room| %>
+          <li>
+            <strong class="room-code-inline"><%= room.code %></strong>
+            <span class="kit-pill kit-pill-neutral"><%= t("rooms.statuses.#{room.status}") %></span>
+            <%= link_to "Вернуться в комнату", room_path(room), class: "button button-secondary",
+              aria: { label: "Вернуться в комнату #{room.code}" } %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 
   <% if @quiz.questions.empty? %>
     <div class="kit-card quiz-empty"><p>В этом квизе пока нет вопросов.</p></div>
