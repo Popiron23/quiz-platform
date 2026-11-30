@@ -1,0 +1,15 @@
+<%= turbo_frame_tag dom_id(@room, :lobby_players), data: { live_frame_target: "frame", live_frame_url: players_room_path(@room) } do %>
+  <h3 id="lobby-players-title">Игроки <span><%= @players.size %></span></h3>
+  <% if @players.empty? %>
+    <p>Пока никто не подключился.</p>
+  <% else %>
+    <ul>
+      <% @players.each_with_index do |player, index| %>
+        <li>
+          <span class="kit-player-initial kit-player-initial-<%= index % 3 %>" aria-hidden="true"><%= player.name.first %></span>
+          <span><%= player.name %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

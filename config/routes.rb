@@ -9,6 +9,7 @@ Rails.application.routes.draw do
     resources :rooms, only: :create
   end
   resources :rooms, only: :show do
+    get :players, on: :member
     post :advance, on: :member
     post :stop, on: :member
   end

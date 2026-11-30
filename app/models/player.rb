@@ -9,9 +9,16 @@ class Player < ApplicationRecord
   validates :name, presence: true
   validate :room_is_in_lobby, on: :create
 
+  after_create_commit :broadcast_lobby_update
+
   private
 
   def room_is_in_lobby
     errors.add(:room, :joining_closed) if room && !room.lobby?
+  end
+
+  def broadcast_lobby_update
+    Turbo::StreamsChannel.broadcast_action_to room, :lobby_players, action: :reload_frame,
+      target: ActionView::RecordIdentifier.dom_id(room, :lobby_players), render: false
   end
 end
