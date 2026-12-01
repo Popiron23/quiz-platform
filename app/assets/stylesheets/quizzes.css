@@ -33,11 +33,11 @@
 
 .quiz-list .kit-quiz-card { max-width: 30rem; }
 
-.quiz-empty, .quiz-title-field, .quiz-question-card {
+.quiz-empty, .quiz-title-field, .quiz-question-card, .quiz-import {
   padding: clamp(1rem, 3.5vw, 1.625rem);
 }
 
-.quiz-empty h2, .quiz-list h2, .quiz-question-heading h2 {
+.quiz-empty h2, .quiz-list h2, .quiz-question-heading h2, .quiz-import h2 {
   margin: 0 0 0.375rem;
   font-size: clamp(1.125rem, 3vw, 1.5rem);
   line-height: 1.2;
@@ -47,6 +47,16 @@
 
 .quiz-list h2 { margin-bottom: 1rem; }
 .quiz-question-heading h2 { margin-bottom: 0; }
+
+.quiz-import {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.quiz-import input[type="file"] {
+  height: auto;
+  padding: 0.5rem;
+}
 
 .quiz-list-actions {
   display: flex;

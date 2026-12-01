@@ -10,13 +10,18 @@
     </div>
   </header>
 
-  <%= form_with model: @quiz, class: "quiz-editor", data: { controller: "quiz-editor" } do |form| %>
+  <%= form_with model: @quiz, multipart: true, class: "quiz-editor", data: { controller: "quiz-editor" } do |form| %>
     <% if @quiz.errors.any? %>
       <ul class="message message-alert" role="alert">
         <% @quiz.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
       </ul>
+    <% end %>
+    <% if @import_error %>
+      <p class="message message-alert" role="alert"><%= @import_error %></p>
+    <% elsif @imported_question_count %>
+      <p class="message message-notice" role="status">Из CSV добавлено вопросов — <%= @imported_question_count %>. Проверь их перед сохранением.</p>
     <% end %>
 
     <div class="kit-card quiz-title-field field">
@@ -38,5 +43,19 @@
       <button type="button" class="button button-secondary" data-action="quiz-editor#addQuestion">Добавить вопрос</button>
       <%= form.submit "Сохранить квиз", class: "button button-primary" %>
     </div>
+
+    <section class="kit-card quiz-import" aria-labelledby="quiz-import-title">
+      <h2 id="quiz-import-title">Импорт вопросов из CSV</h2>
+      <div class="field">
+        <%= label_tag :questions_csv, "CSV-файл" %>
+        <%= file_field_tag :questions_csv, accept: ".csv,text/csv", aria: { describedby: "quiz-import-hint" } %>
+        <p id="quiz-import-hint" class="field-hint">До 1 МБ, кодировка UTF-8. Используй столбцы из образца.</p>
+      </div>
+      <div class="quiz-list-actions">
+        <%= button_tag "Добавить из CSV", type: :submit, name: "import_questions", value: "1",
+          formnovalidate: true, class: "button button-primary", data: { turbo: false } %>
+        <%= link_to "Скачать образец CSV", questions_csv_example_quizzes_path, class: "button button-secondary", data: { turbo: false } %>
+      </div>
+    </section>
   <% end %>
 </section>

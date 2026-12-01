@@ -14,6 +14,8 @@ class QuizzesController < ApplicationController
   end
 
   def create
+    return import_questions if params[:import_questions] == "1"
+
     attributes = quiz_params
     @quiz = Current.user.quizzes.build(title: attributes[:title])
     build_questions(attributes[:questions])
@@ -26,7 +28,31 @@ class QuizzesController < ApplicationController
     end
   end
 
+  def questions_csv_example
+    send_data QuestionCsvImport.example, filename: "quiz-questions.csv", type: "text/csv; charset=utf-8"
+  end
+
   private
+
+  def import_questions
+    attributes = quiz_params
+    questions = indexed_fields(attributes[:questions]).values
+    upload = params[:questions_csv]
+    upload = nil unless upload.is_a?(ActionDispatch::Http::UploadedFile)
+    @quiz = Current.user.quizzes.build(title: attributes[:title])
+
+    begin
+      imported = QuestionCsvImport.new(upload).questions
+      questions = questions.reject { |fields| blank_question?(fields) } + imported
+      @imported_question_count = imported.size
+    rescue QuestionCsvImport::InvalidFile => error
+      @import_error = error.message
+    end
+
+    build_questions(questions)
+    prepare_editor
+    render :new, status: @import_error ? :unprocessable_content : :ok
+  end
 
   def quiz_params
     params.expect(quiz: [:title, questions: [[:text, :time_limit_seconds, :correct_option, options: [[:text]]]]]).to_h
@@ -46,6 +72,11 @@ class QuizzesController < ApplicationController
     return fields.each_with_index.to_h { |record, index| [index.to_s, record] } if fields.is_a?(Array)
 
     fields || {}
+  end
+
+  def blank_question?(fields)
+    fields.values_at(:text, :time_limit_seconds, :correct_option).all?(&:blank?) &&
+      indexed_fields(fields[:options]).values.all? { |option| option[:text].blank? }
   end
 
   def prepare_editor
