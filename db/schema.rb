@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_140400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   create_table "answer_options", force: :cascade do |t|
     t.integer "question_id", null: false
     t.text "text", null: false
@@ -71,6 +71,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140400) do
     t.string "status", default: "lobby", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "finished_at"
     t.index ["code"], name: "index_rooms_on_open_code", unique: true, where: "status IN ('lobby', 'playing')"
     t.index ["quiz_id"], name: "index_rooms_on_quiz_id"
     t.check_constraint "length(code) = 6 AND code NOT GLOB '*[^0-9]*'", name: "rooms_code_six_digits"

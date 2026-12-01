@@ -1,0 +1,30 @@
+<% content_for :title, "История игр" %>
+<% content_for :wide_page, "true" %>
+
+<section class="quiz-page quiz-page-narrow" aria-labelledby="game-history-title">
+  <%= link_to "Мои квизы", quizzes_path, class: "quiz-back-link" %>
+  <header class="quiz-page-heading">
+    <h1 id="game-history-title">История игр</h1>
+  </header>
+
+  <% if @rooms.empty? %>
+    <div class="kit-card quiz-empty">
+      <p>Завершённые игры появятся здесь.</p>
+    </div>
+  <% else %>
+    <ul class="game-history-list">
+      <% @rooms.each do |room| %>
+        <li class="kit-card game-history-entry">
+          <div>
+            <h2><%= room.quiz.title %></h2>
+            <p class="game-report-meta">
+              <%= game_completion_time(room) %>
+              <span>Игроков: <%= room.players_count %></span>
+            </p>
+          </div>
+          <%= link_to "Открыть отчёт", game_report_path(room), class: "button button-secondary" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

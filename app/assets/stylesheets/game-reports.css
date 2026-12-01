@@ -1,0 +1,49 @@
+.game-history-list, .game-report-sections {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.game-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-history-entry, .game-report-card {
+  min-width: 0;
+  padding: clamp(1rem, 3.5vw, 1.625rem);
+}
+
+.game-history-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.game-history-entry h2, .game-report-card h2 {
+  margin: 0 0 0.625rem;
+  font-size: clamp(1.125rem, 3vw, 1.5rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.game-report-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.game-report-card > p:last-child { margin-bottom: 0; }
+.game-report-stats tbody tr:first-child { background: transparent; }
+
+.game-report-stats th, .game-report-stats td {
+  padding-inline: clamp(0.25rem, 2vw, 0.625rem);
+  overflow-wrap: anywhere;
+}
+
+.game-report-stats :is(th, td):not(:first-child) { text-align: right; }

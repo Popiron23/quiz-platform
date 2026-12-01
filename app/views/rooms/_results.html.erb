@@ -14,6 +14,7 @@
 
   <div class="kit-actions">
     <% if finished %>
+      <%= link_to "Отчёт об игре", game_report_path(@room), class: "button button-primary", data: { turbo_frame: "_top" } %>
       <%= link_to "Мои квизы", quizzes_path, class: "button button-secondary", data: { turbo_frame: "_top" } %>
     <% else %>
       <%= button_to(@another_question ? "Следующий вопрос" : "Завершить игру", advance_room_path(@room),

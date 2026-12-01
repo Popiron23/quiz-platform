@@ -1,0 +1,50 @@
+<% content_for :title, "Отчёт об игре · #{@room.quiz.title}" %>
+<% content_for :wide_page, "true" %>
+
+<section class="quiz-page quiz-page-narrow" aria-labelledby="game-report-title">
+  <%= link_to "История игр", game_reports_path, class: "quiz-back-link" %>
+  <header class="quiz-page-heading">
+    <div>
+      <h1 id="game-report-title"><%= @room.quiz.title %></h1>
+      <p class="game-report-meta">
+        <%= game_completion_time(@room) %>
+        <span>Игроков: <%= @leaderboard.size %></span>
+      </p>
+    </div>
+  </header>
+
+  <div class="game-report-sections">
+    <section class="kit-card game-report-card" aria-labelledby="game-ranking-title">
+      <h2 id="game-ranking-title">Итоговый рейтинг</h2>
+      <%= render "shared/leaderboard", entries: @leaderboard, caption: "Итоги игры", round_points: false %>
+    </section>
+
+    <section class="kit-card game-report-card" aria-labelledby="question-statistics-title">
+      <h2 id="question-statistics-title">Статистика по вопросам</h2>
+      <% if @question_statistics.empty? %>
+        <p class="kit-muted">Игра завершилась до первого вопроса.</p>
+      <% else %>
+        <table class="kit-leaderboard game-report-stats" aria-labelledby="question-statistics-title">
+          <thead>
+            <tr>
+              <th scope="col">Вопрос</th>
+              <th scope="col">Верно</th>
+              <th scope="col">Неверно</th>
+              <th scope="col">Пропуск</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @question_statistics.each do |row| %>
+              <tr>
+                <th scope="row"><%= row.fetch(:position) %>. <%= row.fetch(:question) %></th>
+                <td><%= row.fetch(:correct) %></td>
+                <td><%= row.fetch(:incorrect) %></td>
+                <td><%= row.fetch(:skipped) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+    </section>
+  </div>
+</section>
