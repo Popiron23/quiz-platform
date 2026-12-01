@@ -53,12 +53,12 @@ class Room < ApplicationRecord
       raise InvalidTransition, I18n.t("rooms.errors.cannot_finish") unless playing? && round && at >= round.closes_at
       raise InvalidTransition, I18n.t("rooms.errors.questions_remaining") if next_question
 
-      update!(status: :finished)
+      update!(status: :finished, finished_at: at)
     end
   end
 
   def stop!
-    with_lock { update!(status: :finished) unless finished? }
+    with_lock { update!(status: :finished, finished_at: Time.current) unless finished? }
   end
 
   def broadcast_game_update
@@ -77,6 +77,21 @@ class Room < ApplicationRecord
       place = index if score != last_score
       last_score = score
       { player_id: player.id, name: player.name, points: score, place: }
+    end
+  end
+
+  def question_statistics
+    player_count = players.size
+    room_answers = Answer.where(round_id: rounds.select(:id))
+    totals = room_answers.group(:round_id).count
+    correct_totals = room_answers.joins(:round)
+      .where("answers.answer_option_id = rounds.correct_option_id").group(:round_id).count
+
+    rounds.includes(:question).map do |round|
+      answered = totals.fetch(round.id, 0)
+      correct = correct_totals.fetch(round.id, 0)
+      { position: round.position, question: round.question.text, correct:, incorrect: answered - correct,
+        skipped: player_count - answered }
     end
   end
 

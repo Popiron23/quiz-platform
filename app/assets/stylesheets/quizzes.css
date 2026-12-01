@@ -48,6 +48,12 @@
 .quiz-list h2 { margin-bottom: 1rem; }
 .quiz-question-heading h2 { margin-bottom: 0; }
 
+.quiz-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
 .quiz-editor, .quiz-editor-questions, .quiz-editor-fields {
   display: grid;
   gap: 1rem;

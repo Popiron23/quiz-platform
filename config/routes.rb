@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     post :advance, on: :member
     post :stop, on: :member
   end
+  resources :game_reports, only: %i[index show], path: "game-history"
 
   get "join", to: "player_rooms#new", as: :join_room
   post "join", to: "player_rooms#create"
