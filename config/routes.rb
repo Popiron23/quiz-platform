@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resource :registration, only: %i[new create]
   resource :session, only: %i[new create destroy]
   resources :quizzes, only: %i[index new create show] do
+    get :questions_csv_example, on: :collection
     resources :rooms, only: :create
   end
   resources :rooms, only: :show do

@@ -25,8 +25,8 @@
 
     <div class="field kit-duration-field">
       <%= label_tag "#{field_id}-time", "Время ответа, сек." %>
-      <%= number_field_tag "#{field_name}[time_limit_seconds]", question.time_limit_seconds, id: "#{field_id}-time",
-        min: 1, step: 1, required: true %>
+      <%= number_field_tag "#{field_name}[time_limit_seconds]", question.time_limit_seconds_before_type_cast,
+        id: "#{field_id}-time", min: 1, step: 1, required: true %>
     </div>
 
     <fieldset class="kit-fieldset">
