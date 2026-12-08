@@ -4,7 +4,7 @@
   <p class="kit-meta kit-muted"><%= @room.quiz.title %></p>
   <%= turbo_stream_from @room, :game, data: { live_frame_target: "source" } %>
 
-  <%= turbo_frame_tag "player_game", data: { game_room: @room.id, live_frame_target: "frame",
+  <%= turbo_frame_tag "player_game", data: { game_room: @room.id, game_player: @player.id, live_frame_target: "frame",
     live_frame_url: play_room_path(room_id: @room.id) } do %>
     <% if @room.finished? %>
       <%= render "final" %>
@@ -16,7 +16,10 @@
       <div data-controller="game-state" data-game-state-poll-delay-value="<%= @poll_delay_ms %>">
         <h1 id="player-room-title">Ожидание старта</h1>
         <p><strong><%= @player.name %></strong>, ты в комнате <span class="room-code-inline"><%= @room.code %></span>.</p>
-        <p class="kit-muted">Ведущий начнёт игру, когда игроки соберутся.</p>
+        <p class="kit-muted" role="status"><%= @player.ready? ? "Ты готов к старту. Игру запустит ведущий." : "Отметь готовность, когда будешь готов к старту." %></p>
+        <%= button_to(@player.ready? ? "Отменить готовность" : "Я готов", play_room_readiness_path(room_id: @room.id),
+          method: :patch, params: { ready: @player.ready? ? "0" : "1" },
+          class: "button #{@player.ready? ? 'button-secondary' : 'button-primary'}", form: { data: { turbo_frame: "_top" } }) %>
       </div>
     <% end %>
   <% end %>

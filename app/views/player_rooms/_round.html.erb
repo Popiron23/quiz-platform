@@ -5,12 +5,21 @@
 <% if @answer %>
   <p>Результат появится, когда ответят все игроки или закончится время.</p>
 <% else %>
+  <% if @can_use_hint %>
+    <div class="game-hint">
+      <%= button_to "Оставить два варианта", play_room_hint_path(room_id: @room.id), params: { round_id: @round.id },
+        class: "button button-secondary", form: { data: { turbo_frame: "_top" } } %>
+      <p class="kit-meta kit-muted">Один раз за игру. За верный ответ с подсказкой — половина очков.</p>
+    </div>
+  <% elsif @round_hint %>
+    <p class="kit-meta kit-muted" role="status">Подсказка использована. За верный ответ — половина очков.</p>
+  <% end %>
   <%= form_with scope: :answer, url: play_room_answers_path(room_id: @room.id), class: "kit-form game-answer-form",
-    id: dom_id(@round, :answer_form), data: { turbo_frame: "_top", turbo_permanent: true } do |form| %>
+    id: dom_id(@round, @round_hint ? :hinted_answer_form : :answer_form), data: { turbo_frame: "_top", turbo_permanent: true } do |form| %>
     <%= form.hidden_field :round_id, value: @round.id %>
     <fieldset class="kit-fieldset kit-answer-group">
       <legend>Выбери один вариант</legend>
-      <% @round.question.answer_options.each do |option| %>
+      <% @answer_options.each do |option| %>
         <label class="kit-answer-choice">
           <%= form.radio_button :answer_option_id, option.id, required: true %>
           <span><%= option.text %></span>

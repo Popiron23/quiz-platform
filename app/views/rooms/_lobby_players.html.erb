@@ -1,15 +1,39 @@
 <%= turbo_frame_tag dom_id(@room, :lobby_players), data: { live_frame_target: "frame", live_frame_url: players_room_path(@room) } do %>
-  <h3 id="lobby-players-title">Игроки <span><%= @players.size %></span></h3>
-  <% if @players.empty? %>
-    <p>Пока никто не подключился.</p>
-  <% else %>
-    <ul>
-      <% @players.each_with_index do |player, index| %>
-        <li>
-          <span class="kit-player-initial kit-player-initial-<%= index % 3 %>" aria-hidden="true"><%= player.name.first %></span>
-          <span><%= player.name %></span>
-        </li>
+  <div class="kit-lobby-grid">
+    <div>
+      <h2>Код комнаты</h2>
+      <p class="kit-room-code"><%= @room.code %></p>
+      <p class="kit-room-eyebrow">Игроки могут ввести этот код на странице входа.</p>
+      <div class="kit-actions">
+        <%= button_to "Начать игру", advance_room_path(@room), class: "button button-primary kit-projector-primary",
+          disabled: !@room.ready_to_start?, form: { data: { turbo_frame: "_top" } } %>
+        <%= link_to "Вход для игроков", join_room_path(code: @room.code), class: "button kit-projector-secondary", data: { turbo_frame: "_top" } %>
+      </div>
+    </div>
+
+    <aside class="kit-room-players game-lobby-players" aria-labelledby="lobby-players-title">
+      <h3 id="lobby-players-title">Игроки <span><%= @players.size %></span></h3>
+      <% if @players.empty? %>
+        <p>Пока никто не подключился.</p>
+      <% else %>
+        <p>Готовы <%= @players.count(&:ready?) %> из <%= @players.size %></p>
+        <ul>
+          <% @players.each_with_index do |player, index| %>
+            <li>
+              <span class="kit-player-initial kit-player-initial-<%= index % 3 %>" aria-hidden="true"><%= player.name.first %></span>
+              <div class="game-lobby-player-name">
+                <span><%= player.name %></span>
+                <small><%= player.ready? ? "Готов к старту" : "Ожидает" %></small>
+              </div>
+              <% if @room.lobby? %>
+                <%= button_to "Убрать", remove_player_room_path(@room, player), method: :delete,
+                  class: "button kit-projector-secondary game-lobby-player-remove", aria: { label: "Убрать игрока #{player.name}" },
+                  form: { data: { turbo_frame: "_top" } } %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
       <% end %>
-    </ul>
-  <% end %>
+    </aside>
+  </div>
 <% end %>

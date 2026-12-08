@@ -3,7 +3,7 @@ require "test_helper"
 class RoundTest < ActiveSupport::TestCase
   setup do
     @room = quizzes(:geography).rooms.create!
-    @players = %w[Лера Даня Саша Лена].map { |name| @room.join!(name:) }
+    @players = %w[Лера Даня Саша Лена].map { |name| @room.players.create!(name:, ready: true) }
     @started_at = Time.utc(2026, 11, 30, 12)
     @round = @room.start_next_round!(at: @started_at)
     @correct = answer_options(:helsinki)

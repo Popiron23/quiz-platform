@@ -211,6 +211,8 @@ class QuizGameplayTest < ActionDispatch::IntegrationTest
       player.follow_redirect!
       player.assert_dom "#player_game h1", "Ожидание старта"
       player.assert_dom "#player_game strong", name
+      player.patch play_room_readiness_path(room_id: room.id), params: { ready: "1" }
+      player.assert_redirected_to play_room_path(room_id: room.id)
     end
   end
 

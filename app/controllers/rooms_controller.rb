@@ -1,5 +1,5 @@
 class RoomsController < ApplicationController
-  before_action :find_room, only: %i[show players advance stop]
+  before_action :find_room, only: %i[show players advance stop remove_player]
 
   def create
     quiz = Current.user.quizzes.find(params[:quiz_id])
@@ -29,6 +29,13 @@ class RoomsController < ApplicationController
   def players
     load_players
     render partial: "lobby_players"
+  end
+
+  def remove_player
+    @room.remove_player!(params[:player_id])
+    redirect_to @room, status: :see_other
+  rescue Room::InvalidTransition => error
+    redirect_to @room, alert: error.message, status: :see_other
   end
 
   def advance

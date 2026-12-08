@@ -6,6 +6,7 @@ class Round < ApplicationRecord
   belongs_to :question, inverse_of: :rounds
   belongs_to :correct_option, class_name: "AnswerOption", inverse_of: :rounds_as_correct_option
   has_many :answers, dependent: :destroy, inverse_of: :round
+  has_many :hints, dependent: :destroy, inverse_of: :round
 
   attr_readonly :room_id, :question_id, :correct_option_id, :position, :started_at, :ends_at
 
@@ -23,9 +24,30 @@ class Round < ApplicationRecord
   def submit_answer!(player:, answer_option:, received_at: Time.current)
     room.with_lock do
       reload
-      answer = answers.create!(player:, answer_option:, received_at:)
+      answer = answers.create!(player: player.reload, answer_option:, received_at:)
       update!(closed_at: answers.maximum(:received_at)) if answers.count == room.players.count
       answer
+    end
+  end
+
+  def supports_hint?
+    question.answer_options.size.between?(3, 4)
+  end
+
+  def use_hint!(player:)
+    room.with_lock do
+      reload
+      unless player.room_id == room_id && accepting_answers_at?(Time.current) && !answers.exists?(player_id: player.id)
+        raise Room::InvalidTransition, "Подсказка доступна во время вопроса до отправки ответа."
+      end
+
+      existing_hint = player.reload.hint
+      return existing_hint if existing_hint&.round_id == id
+      raise Room::InvalidTransition, "Ты уже использовал подсказку в этой игре." if existing_hint
+      raise Room::InvalidTransition, "Подсказка доступна для вопросов с тремя или четырьмя вариантами." unless supports_hint?
+
+      wrong_option = question.answer_options.reject { |option| option.id == correct_option_id }.sample
+      hints.create!(player:, wrong_option:)
     end
   end
 

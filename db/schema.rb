@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_090100) do
   create_table "answer_options", force: :cascade do |t|
     t.integer "question_id", null: false
     t.text "text", null: false
@@ -37,11 +37,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
     t.check_constraint "points BETWEEN 0 AND 1000", name: "answers_points_in_range"
   end
 
+  create_table "hints", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.integer "round_id", null: false
+    t.integer "wrong_option_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id"], name: "index_hints_on_player_id", unique: true
+    t.index ["round_id"], name: "index_hints_on_round_id"
+    t.index ["wrong_option_id"], name: "index_hints_on_wrong_option_id"
+  end
+
   create_table "players", force: :cascade do |t|
     t.integer "room_id", null: false
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "ready", default: false, null: false
     t.index ["room_id"], name: "index_players_on_room_id"
   end
 
@@ -115,6 +127,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_090000) do
   add_foreign_key "answers", "answer_options"
   add_foreign_key "answers", "players"
   add_foreign_key "answers", "rounds"
+  add_foreign_key "hints", "answer_options", column: "wrong_option_id"
+  add_foreign_key "hints", "players"
+  add_foreign_key "hints", "rounds"
   add_foreign_key "players", "rooms"
   add_foreign_key "questions", "quizzes"
   add_foreign_key "quizzes", "users"

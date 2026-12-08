@@ -19,6 +19,10 @@
 .game-lobby-players p { margin: 0; color: #d5e5dc; }
 .game-lobby-players li { overflow-wrap: anywhere; }
 .game-lobby-players .kit-player-initial { flex: 0 0 1.875rem; }
+.game-lobby-player-name { flex: 1; min-width: 0; }
+.game-lobby-player-name small { display: block; color: #d5e5dc; }
+.game-lobby-player-remove { padding: 0.25rem 0.5rem; min-height: 2rem; font-size: 0.8125rem; }
+.game-projector .button:disabled { cursor: default; opacity: 0.55; }
 
 .room-code-inline {
   font-weight: 750;
@@ -69,6 +73,7 @@
 .player-game-panel .kit-timer { color: var(--kit-success-text); background: var(--kit-success-bg); font-size: 1.125rem; }
 .player-game-panel .game-answer-form { margin-top: 0; }
 .game-answer-form > .button { width: 100%; }
+.game-hint { display: grid; gap: 0.375rem; margin-bottom: 0.875rem; }
 .game-empty-ranking { margin: 1rem 0; }
 
 .kit-results #host-results-title {

@@ -15,6 +15,7 @@ class RoomTest < ActiveSupport::TestCase
     assert_not duplicate.valid?
     assert duplicate.errors.of_kind?(:code, :taken)
 
+    @room.players.create!(name: "Лера", ready: true)
     first_round = @room.start_next_round!(at: @started_at)
     assert Room.open.exists?(id: @room.id)
     assert_not duplicate.valid?
@@ -31,6 +32,7 @@ class RoomTest < ActiveSupport::TestCase
   test "players join in the lobby and rounds advance only at their deadlines" do
     player = @room.join!(name: " Лера ")
     assert_equal "Лера", player.name
+    @room.set_player_readiness!(player.id, ready: true)
 
     first_round = @room.start_next_round!(at: @started_at)
     assert @room.playing?
@@ -55,10 +57,9 @@ class RoomTest < ActiveSupport::TestCase
   end
 
   test "the leaderboard sums scores across rounds and gives ties the same place" do
-    leader = @room.join!(name: "Лера")
-    tied_first = @room.join!(name: "Даня")
-    tied_second = @room.join!(name: "Саша")
-    no_answer = @room.join!(name: "Лена")
+    leader, tied_first, tied_second, no_answer = %w[Лера Даня Саша Лена].map do |name|
+      @room.players.create!(name:, ready: true)
+    end
     first_round = @room.start_next_round!(at: @started_at)
 
     first_round.submit_answer!(player: leader, answer_option: answer_options(:helsinki), received_at: @started_at)
@@ -73,7 +74,7 @@ class RoomTest < ActiveSupport::TestCase
   end
 
   test "a played question stays available until its quiz and games are deleted together" do
-    player = @room.join!(name: "Лера")
+    player = @room.players.create!(name: "Лера", ready: true)
     round = @room.start_next_round!(at: @started_at)
     choice = answer_options(:helsinki)
     answer = round.submit_answer!(player:, answer_option: choice, received_at: @started_at)

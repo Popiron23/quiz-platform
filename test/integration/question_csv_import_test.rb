@@ -47,6 +47,7 @@ class QuestionCsvImportTest < ActionDispatch::IntegrationTest
     post quiz_rooms_path(quiz)
     room = quiz.rooms.sole
     assert_redirected_to room_path(room)
+    room.players.create!(name: "Лера", ready: true)
     post advance_room_path(room)
     follow_redirect!
     assert_dom "#host_game h2", "Как называется столица Финляндии?"

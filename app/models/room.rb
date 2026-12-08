@@ -22,6 +22,24 @@ class Room < ApplicationRecord
     with_lock { players.create!(name:) }
   end
 
+  def ready_to_start?
+    lobby? && players.exists? && !players.exists?(ready: false)
+  end
+
+  def set_player_readiness!(player_id, ready:)
+    with_lock do
+      require_lobby!
+      players.find(player_id).update!(ready:)
+    end
+  end
+
+  def remove_player!(player_id)
+    with_lock do
+      require_lobby!
+      players.find(player_id).destroy!
+    end
+  end
+
   def current_round
     rounds.last
   end
@@ -34,6 +52,7 @@ class Room < ApplicationRecord
     with_lock do
       previous_round = current_round
       raise InvalidTransition, I18n.t("rooms.errors.finished") if finished?
+      raise InvalidTransition, I18n.t("rooms.errors.players_not_ready") if lobby? && !ready_to_start?
       raise InvalidTransition, I18n.t("rooms.errors.round_in_progress") if previous_round && at < previous_round.closes_at
 
       question = next_question
@@ -96,6 +115,10 @@ class Room < ApplicationRecord
   end
 
   private
+
+  def require_lobby!
+    raise InvalidTransition, I18n.t("rooms.errors.lobby_closed") unless lobby?
+  end
 
   def generate_code
     return if code.present?

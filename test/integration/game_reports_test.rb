@@ -9,6 +9,7 @@ class GameReportsTest < ActionDispatch::IntegrationTest
 
   test "the history lists the host's finished games newest first" do
     completed = @quiz.rooms.create!
+    completed.players.create!(name: "Лера", ready: true)
     first_round = completed.start_next_round!(at: @started_at)
     final_round = completed.start_next_round!(at: first_round.ends_at)
     completed.finish!(at: final_round.ends_at)
@@ -21,6 +22,7 @@ class GameReportsTest < ActionDispatch::IntegrationTest
 
     @quiz.rooms.create!
     playing = @quiz.rooms.create!
+    playing.players.create!(name: "Даня", ready: true)
     playing.start_next_round!(at: @started_at)
 
     get quizzes_path
@@ -37,9 +39,7 @@ class GameReportsTest < ActionDispatch::IntegrationTest
 
   test "a stopped game reports scores and correct, incorrect and skipped answers for the opened round" do
     room = @quiz.rooms.create!
-    correct_player = room.join!(name: "Лера")
-    incorrect_player = room.join!(name: "Даня")
-    room.join!(name: "Саша")
+    correct_player, incorrect_player = %w[Лера Даня Саша].map { |name| room.players.create!(name:, ready: true) }
 
     round = room.start_next_round!(at: @started_at)
     round.submit_answer!(player: correct_player, answer_option: answer_options(:helsinki), received_at: @started_at + 5.seconds)
