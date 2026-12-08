@@ -1,6 +1,6 @@
 class PlayerRoomsController < ApplicationController
   allow_unauthenticated_access
-  before_action :find_player, only: %i[show answer status]
+  before_action :find_player, only: %i[show answer status readiness hint]
 
   def new
     @code = params[:code] if params[:code].is_a?(String)
@@ -27,6 +27,7 @@ class PlayerRoomsController < ApplicationController
     @now = Time.current
     @round_open = @round&.accepting_answers_at?(@now)
     @answer = @player.answers.find_by(round: @round) if @round
+    load_answer_options if @round_open && !@answer
     if @room.finished?
       @leaderboard = @room.leaderboard
     elsif !@round_open && (next_question = @room.next_question)
@@ -39,6 +40,18 @@ class PlayerRoomsController < ApplicationController
     round = @room.current_round
     render json: { finished: @room.finished?, round_id: round&.id,
       round_open: round&.accepting_answers_at?(Time.current) || false }
+  end
+
+  def readiness
+    ready = params[:ready]
+    return head :bad_request unless %w[0 1].include?(ready)
+
+    @room.set_player_readiness!(@player.id, ready: ready == "1")
+    return_to_game
+  rescue Room::InvalidTransition => error
+    return_to_game(alert: error.message)
+  rescue ActiveRecord::RecordNotFound
+    redirect_to join_room_path, status: :see_other
   end
 
   def answer
@@ -60,7 +73,29 @@ class PlayerRoomsController < ApplicationController
     return_to_game(alert: "Твой ответ на этот вопрос уже сохранён.")
   end
 
+  def hint
+    round = @room.current_round
+    unless round && round.id.to_s == params[:round_id].to_s
+      return return_to_game(alert: "Этот вопрос уже сменился. Посмотри текущий раунд.")
+    end
+
+    round.use_hint!(player: @player)
+    return_to_game
+  rescue Room::InvalidTransition => error
+    return_to_game(alert: error.message)
+  end
+
   private
+
+  def load_answer_options
+    hint = @player.hint
+    @answer_options = @round.question.answer_options.to_a
+    @can_use_hint = hint.nil? && @round.supports_hint?
+    return unless hint&.round_id == @round.id
+
+    @round_hint = hint
+    @answer_options.select! { |option| hint.allows?(option.id, correct_option_id: @round.correct_option_id) }
+  end
 
   def return_to_game(alert: nil)
     redirect_to play_room_path(room_id: @room.id), alert:, status: :see_other

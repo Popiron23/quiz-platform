@@ -25,6 +25,7 @@ class RoomGameUpdatesTest < ActionDispatch::IntegrationTest
 
   test "starting rounds and finishing signal a reload only for the current room" do
     other_room = quizzes(:geography).rooms.create!
+    @room.players.create!(name: "Лера", ready: true)
     travel_to Time.utc(2026, 11, 30, 12)
 
     assert_no_turbo_stream_broadcasts [other_room, :game] do
@@ -47,6 +48,7 @@ class RoomGameUpdatesTest < ActionDispatch::IntegrationTest
   end
 
   test "stopping before the deadline broadcasts once and reloading shows the final ranking" do
+    @room.players.create!(name: "Лера", ready: true)
     travel_to Time.utc(2026, 11, 30, 12)
     post advance_room_path(@room)
     assert_redirected_to room_path(@room)
@@ -95,6 +97,8 @@ class RoomGameUpdatesTest < ActionDispatch::IntegrationTest
   def join_player(name)
     open_session do |player|
       player.post join_room_path, params: { entry: { code: @room.code, name: } }
+      player.assert_redirected_to play_room_path(room_id: @room.id)
+      player.patch play_room_readiness_path(room_id: @room.id), params: { ready: "1" }
       player.assert_redirected_to play_room_path(room_id: @room.id)
     end
   end
